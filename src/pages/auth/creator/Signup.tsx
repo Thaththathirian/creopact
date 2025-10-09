@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
-import { ChevronRight, Instagram, Loader } from 'lucide-react';
+import { ChevronRight, Instagram, Loader, CheckCircle2 } from 'lucide-react';
 import { useAuthStore } from '../../../stores/auth';
 import OTPInput from '../../../components/auth/OTPInput';
 
@@ -31,8 +31,12 @@ const CreatorSignup = () => {
   const { registerCreator } = useAuthStore();
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
-  const [showOTP, setShowOTP] = useState(false);
+  const [showPhoneOTP, setShowPhoneOTP] = useState(false);
+  const [showEmailOTP, setShowEmailOTP] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState('');
+  const [email, setEmail] = useState('');
+  const [showTermsModal, setShowTermsModal] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [formData, setFormData] = useState({
     phone: '',
     name: '',
@@ -53,8 +57,8 @@ const CreatorSignup = () => {
       await new Promise(resolve => setTimeout(resolve, 1000));
       
       setPhoneNumber(data.phone);
-      setShowOTP(true);
-      toast.success('OTP sent successfully!');
+      setShowPhoneOTP(true);
+      toast.success('OTP sent to your phone!');
     } catch (error) {
       toast.error('Failed to send OTP. Please try again.');
     } finally {
@@ -62,7 +66,7 @@ const CreatorSignup = () => {
     }
   };
   
-  const handleVerifyOTP = async (otp: string) => {
+  const handleVerifyPhoneOTP = async (otp: string) => {
     setIsLoading(true);
     
     try {
@@ -71,7 +75,8 @@ const CreatorSignup = () => {
       
       setFormData(prev => ({ ...prev, phone: phoneNumber }));
       setStep(2);
-      setShowOTP(false);
+      setShowPhoneOTP(false);
+      toast.success('Phone number verified!');
     } catch (error) {
       toast.error('Invalid OTP. Please try again.');
     } finally {
@@ -79,9 +84,50 @@ const CreatorSignup = () => {
     }
   };
   
-  const onSubmitStepTwo = (data: StepTwoData) => {
-    setFormData(prev => ({ ...prev, ...data }));
-    setStep(3);
+  const onSubmitStepTwo = async (data: StepTwoData) => {
+    setIsLoading(true);
+    
+    try {
+      // Validate Instagram link
+      const instagramPattern = /^(https?:\/\/)?(www\.)?instagram\.com\/[\w\.]+\/?$/;
+      if (!instagramPattern.test(data.instagramLink)) {
+        toast.error('Please enter a valid Instagram profile link');
+        setIsLoading(false);
+        return;
+      }
+      
+      // Store data temporarily
+      setFormData(prev => ({ ...prev, name: data.name, instagramLink: data.instagramLink }));
+      setEmail(data.email);
+      
+      // Simulate sending OTP to email
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      setShowEmailOTP(true);
+      toast.success('OTP sent to your email!');
+    } catch (error) {
+      toast.error('Failed to send OTP. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  
+  const handleVerifyEmailOTP = async (otp: string) => {
+    setIsLoading(true);
+    
+    try {
+      // Simulate OTP verification
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      setFormData(prev => ({ ...prev, email }));
+      setStep(3);
+      setShowEmailOTP(false);
+      toast.success('Email verified!');
+    } catch (error) {
+      toast.error('Invalid OTP. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
   
   const handleCategoryToggle = (category: string) => {
@@ -96,17 +142,39 @@ const CreatorSignup = () => {
     });
   };
   
-  const onSubmitStepThree = async (data: StepThreeData) => {
+  const onSubmitStepThree = async () => {
+    if (formData.categories.length === 0) {
+      toast.error('Please select at least one category');
+      return;
+    }
+    
+    // Show Terms & Conditions modal
+    setShowTermsModal(true);
+  };
+  
+  const handleAcceptTerms = async () => {
     setIsLoading(true);
     
     try {
+      // Generate unique creator ID (format: CRT-YYYYMMDD-XXXXX)
+      const date = new Date();
+      const dateStr = date.toISOString().slice(0, 10).replace(/-/g, '');
+      const randomNum = Math.floor(10000 + Math.random() * 90000);
+      const uniqueId = `CRT-${dateStr}-${randomNum}`;
+      
       const finalData = {
         ...formData,
+        uniqueId,
         categories: formData.categories,
+        termsAccepted: true,
+        verificationStatus: 'pending', // pending, verified, rejected
+        registeredAt: new Date().toISOString(),
       };
       
       await registerCreator(finalData);
-      toast.success('Account created successfully!');
+      setShowTermsModal(false);
+      toast.success('Account created successfully! Your unique ID: ' + uniqueId);
+      toast.success('Your account is under review. You will be notified within 24-72 hours.');
       navigate('/creator/dashboard');
     } catch (error) {
       toast.error('Failed to create account. Please try again.');
@@ -154,24 +222,57 @@ const CreatorSignup = () => {
     </>
   );
   
-  const renderOTPVerification = () => (
+  const renderPhoneOTPVerification = () => (
     <div className="space-y-4">
       <p className="text-sm text-center">
         We've sent a verification code to <span className="font-medium">{phoneNumber}</span>
       </p>
       
       <OTPInput 
-        onComplete={handleVerifyOTP}
+        onComplete={handleVerifyPhoneOTP}
         resendOTP={() => toast.success('OTP resent successfully!')}
       />
       
       <div className="flex justify-center">
         <button
           type="button"
-          onClick={() => setShowOTP(false)}
+          onClick={() => setShowPhoneOTP(false)}
           className="text-sm text-muted-foreground hover:text-primary"
         >
           Change phone number
+        </button>
+      </div>
+      
+      {isLoading && (
+        <div className="flex justify-center">
+          <Loader className="h-5 w-5 animate-spin text-primary" />
+        </div>
+      )}
+    </div>
+  );
+  
+  const renderEmailOTPVerification = () => (
+    <div className="space-y-4">
+      <p className="text-sm text-center">
+        We've sent a verification code to <span className="font-medium">{email}</span>
+      </p>
+      
+      <OTPInput 
+        length={6}
+        onComplete={handleVerifyEmailOTP}
+        resendOTP={() => toast.success('OTP resent successfully!')}
+      />
+      
+      <div className="flex justify-center">
+        <button
+          type="button"
+          onClick={() => {
+            setShowEmailOTP(false);
+            setStep(2);
+          }}
+          className="text-sm text-muted-foreground hover:text-primary"
+        >
+          Change email address
         </button>
       </div>
       
@@ -260,7 +361,7 @@ const CreatorSignup = () => {
   );
   
   const renderStepThree = () => (
-    <form onSubmit={handleSubmitStepThree(onSubmitStepThree)} className="space-y-4">
+    <div className="space-y-4">
       <div>
         <label className="block text-sm font-medium mb-2">
           Select Your Content Categories
@@ -285,26 +386,126 @@ const CreatorSignup = () => {
             </button>
           ))}
         </div>
-        {errorsStepThree.categories && (
-          <p className="text-destructive text-xs mt-1">{errorsStepThree.categories.message}</p>
-        )}
         {formData.categories.length === 0 && (
           <p className="text-amber-500 text-xs mt-2">Please select at least one category</p>
         )}
       </div>
       
       <button
-        type="submit"
+        type="button"
+        onClick={onSubmitStepThree}
         className="btn btn-primary w-full"
         disabled={formData.categories.length === 0 || isLoading}
       >
         {isLoading ? (
           <Loader className="h-4 w-4 animate-spin mr-2" />
         ) : null}
-        Complete Registration
+        Continue
       </button>
-    </form>
+    </div>
   );
+  
+  const renderTermsModal = () => {
+    if (!showTermsModal) return null;
+    
+    return (
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="bg-white rounded-lg max-w-2xl w-full max-h-[80vh] overflow-hidden animate-fadeIn">
+          <div className="p-6 border-b">
+            <h2 className="text-xl font-bold">Terms and Conditions</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Please read and accept our terms to continue
+            </p>
+          </div>
+          
+          <div className="p-6 overflow-y-auto max-h-[50vh] space-y-4 text-sm">
+            <section>
+              <h3 className="font-semibold mb-2">1. Account Registration</h3>
+              <p className="text-muted-foreground">
+                By registering as a creator on our platform, you agree to provide accurate and complete information. 
+                Your account will be reviewed within 24-72 hours by our internal team.
+              </p>
+            </section>
+            
+            <section>
+              <h3 className="font-semibold mb-2">2. Verification Process</h3>
+              <p className="text-muted-foreground">
+                All creator accounts undergo manual verification. You will receive a notification once your account 
+                is verified. Until verification is complete, some platform features may be restricted.
+              </p>
+            </section>
+            
+            <section>
+              <h3 className="font-semibold mb-2">3. Content Guidelines</h3>
+              <p className="text-muted-foreground">
+                You agree to create authentic content that complies with brand requirements and platform guidelines. 
+                Any violation may result in account suspension or termination.
+              </p>
+            </section>
+            
+            <section>
+              <h3 className="font-semibold mb-2">4. Payment Terms</h3>
+              <p className="text-muted-foreground">
+                Payments will be processed according to campaign terms. You are responsible for any applicable taxes 
+                on earnings received through the platform.
+              </p>
+            </section>
+            
+            <section>
+              <h3 className="font-semibold mb-2">5. Privacy Policy</h3>
+              <p className="text-muted-foreground">
+                We respect your privacy and handle your personal data in accordance with applicable data protection laws. 
+                Your information will be used solely for platform operations and campaign management.
+              </p>
+            </section>
+          </div>
+          
+          <div className="p-6 border-t space-y-4">
+            <label className="flex items-start space-x-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={termsAccepted}
+                onChange={(e) => setTermsAccepted(e.target.checked)}
+                className="mt-1"
+              />
+              <span className="text-sm">
+                I have read and agree to the Terms and Conditions
+              </span>
+            </label>
+            
+            <div className="flex space-x-3">
+              <button
+                type="button"
+                onClick={() => setShowTermsModal(false)}
+                className="btn btn-outline flex-1"
+                disabled={isLoading}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleAcceptTerms}
+                className="btn btn-primary flex-1"
+                disabled={!termsAccepted || isLoading}
+              >
+                {isLoading ? (
+                  <>
+                    <Loader className="h-4 w-4 animate-spin mr-2" />
+                    Creating Account...
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="h-4 w-4 mr-2" />
+                    Accept & Continue
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
   
   return (
     <div className="card w-full animate-fadeIn">
@@ -341,10 +542,13 @@ const CreatorSignup = () => {
         </div>
       </div>
       
-      {step === 1 && !showOTP && renderStepOne()}
-      {step === 1 && showOTP && renderOTPVerification()}
-      {step === 2 && renderStepTwo()}
+      {step === 1 && !showPhoneOTP && renderStepOne()}
+      {step === 1 && showPhoneOTP && renderPhoneOTPVerification()}
+      {step === 2 && !showEmailOTP && renderStepTwo()}
+      {step === 2 && showEmailOTP && renderEmailOTPVerification()}
       {step === 3 && renderStepThree()}
+      
+      {renderTermsModal()}
       
       <div className="mt-6 pt-6 border-t text-center">
         <p className="text-sm text-muted-foreground">

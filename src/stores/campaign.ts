@@ -98,7 +98,7 @@ const mockCampaigns: Campaign[] = [
     endDate: '2025-05-30',
     state: 'California',
     location: 'Los Angeles',
-    status: 'active',
+    status: 'script_confirmation',
     creators: [
       { id: 'creator-123', name: 'Demo Creator', status: 'script_confirmation' }
     ],
@@ -109,6 +109,40 @@ const mockCampaigns: Campaign[] = [
     },
     createdAt: '2025-04-15T10:30:00Z',
     updatedAt: '2025-04-15T10:30:00Z'
+  },
+  {
+    id: 'campaign-7',
+    brandId: 'brand-456',
+    brandName: 'TechGear Pro',
+    campaignName: 'Smart Fitness Tracker Launch',
+    campaignType: 'paid',
+    paymentAmount: 20000,
+    productName: 'ProFit Tracker',
+    productLink: 'https://example.com/profit-tracker',
+    productDescription: 'Advanced fitness tracker with heart rate monitoring, GPS, and 7-day battery life',
+    videoType: 'product_review',
+    videoInputs: 'Demonstrate fitness tracking features, show workout modes, and highlight battery life',
+    startDate: '2025-04-01',
+    endDate: '2025-04-30',
+    state: 'New York',
+    location: 'NYC',
+    status: 'product_received',
+    creators: [
+      { id: 'creator-123', name: 'Demo Creator', status: 'product_received' }
+    ],
+    scriptDetails: {
+      scriptFile: 'smart-tracker-script-v2.pdf',
+      additionalNotes: 'Emphasize accuracy of heart rate monitoring and ease of use',
+      lastUpdated: '2025-03-25T14:20:00Z'
+    },
+    trackingDetails: {
+      courier: 'UPS Ground',
+      trackingId: 'UPS9876543210',
+      expectedDelivery: '2025-03-28',
+      dispatchedDate: '2025-03-26'
+    },
+    createdAt: '2025-03-20T09:15:00Z',
+    updatedAt: '2025-03-28T16:30:00Z'
   },
   {
     id: 'campaign-2',
@@ -205,7 +239,7 @@ const mockCampaigns: Campaign[] = [
     location: 'Austin',
     status: 'completed',
     creators: [
-      { id: 'creator-101', name: 'Fitness Sarah', status: 'completed' }
+      { id: 'creator-123', name: 'Demo Creator', status: 'completed' }
     ],
     createdAt: '2025-03-20T08:45:00Z',
     updatedAt: '2025-04-30T17:20:00Z'
@@ -228,10 +262,79 @@ const mockCampaigns: Campaign[] = [
     location: 'Miami',
     status: 'completed',
     creators: [
-      { id: 'creator-202', name: 'Home Decor Lisa', status: 'completed' }
+      { id: 'creator-123', name: 'Demo Creator', status: 'completed' }
     ],
     createdAt: '2025-03-01T10:15:00Z',
     updatedAt: '2025-04-15T19:45:00Z'
+  },
+  {
+    id: 'campaign-8',
+    brandId: 'brand-789',
+    brandName: 'StyleHub',
+    campaignName: 'Summer Fashion Collection',
+    campaignType: 'paid',
+    paymentAmount: 25000,
+    productName: 'Trendy Summer Dresses',
+    productLink: 'https://example.com/summer-dresses',
+    productDescription: 'Lightweight summer dresses perfect for casual and semi-formal occasions',
+    videoType: 'transformation',
+    videoInputs: 'Show different styling options, day-to-night transitions, and versatility of the dresses',
+    startDate: '2025-03-01',
+    endDate: '2025-03-31',
+    state: 'California',
+    location: 'Los Angeles',
+    status: 'completed',
+    creators: [
+      { id: 'creator-123', name: 'Demo Creator', status: 'completed' }
+    ],
+    createdAt: '2025-02-20T14:30:00Z',
+    updatedAt: '2025-03-31T16:20:00Z'
+  },
+  {
+    id: 'campaign-9',
+    brandId: 'brand-456',
+    brandName: 'BeautyGlow',
+    campaignName: 'Skincare Routine Series',
+    campaignType: 'paid',
+    paymentAmount: 18000,
+    productName: 'Complete Skincare Set',
+    productLink: 'https://example.com/skincare-set',
+    productDescription: 'Complete 5-step skincare routine with cleanser, toner, serum, moisturizer, and sunscreen',
+    videoType: 'product_review',
+    videoInputs: 'Demonstrate morning and evening routines, show before/after results, explain benefits of each product',
+    startDate: '2025-02-15',
+    endDate: '2025-03-15',
+    state: 'New York',
+    location: 'NYC',
+    status: 'completed',
+    creators: [
+      { id: 'creator-123', name: 'Demo Creator', status: 'completed' }
+    ],
+    createdAt: '2025-02-10T11:45:00Z',
+    updatedAt: '2025-03-15T18:30:00Z'
+  },
+  {
+    id: 'campaign-10',
+    brandId: 'brand-321',
+    brandName: 'FoodieDelight',
+    campaignName: 'Kitchen Gadget Review',
+    campaignType: 'paid',
+    paymentAmount: 12000,
+    productName: 'Smart Air Fryer Pro',
+    productLink: 'https://example.com/air-fryer',
+    productDescription: 'Advanced air fryer with smart features, multiple cooking modes, and app connectivity',
+    videoType: 'product_review',
+    videoInputs: 'Cook different recipes, demonstrate smart features, show app connectivity, compare with traditional cooking',
+    startDate: '2025-01-20',
+    endDate: '2025-02-20',
+    state: 'Illinois',
+    location: 'Chicago',
+    status: 'completed',
+    creators: [
+      { id: 'creator-123', name: 'Demo Creator', status: 'completed' }
+    ],
+    createdAt: '2025-01-15T09:20:00Z',
+    updatedAt: '2025-02-20T15:45:00Z'
   }
 ];
 

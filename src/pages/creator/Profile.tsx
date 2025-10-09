@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '../../stores/auth';
 import { useCampaignStore } from '../../stores/campaign';
-import { Instagram, Mail, Phone, User } from 'lucide-react';
+import { Instagram, Mail, Phone, User, Play, Eye, Heart, MessageCircle, IndianRupee } from 'lucide-react';
 
 interface CompletedVideo {
   id: string;
@@ -11,7 +11,10 @@ interface CompletedVideo {
   thumbnailUrl: string;
   views: number;
   engagement: number;
+  likes: number;
+  comments: number;
   completedDate: string;
+  paymentAmount: number;
 }
 
 const CreatorProfile = () => {
@@ -33,10 +36,13 @@ const CreatorProfile = () => {
               campaignName: c.campaignName,
               brandName: c.brandName,
               videoUrl: 'https://example.com/video.mp4', // Mock URL
-              thumbnailUrl: 'https://images.pexels.com/photos/2882634/pexels-photo-2882634.jpeg', // Mock thumbnail
-              views: Math.floor(Math.random() * 10000),
-              engagement: Math.floor(Math.random() * 100),
-              completedDate: c.updatedAt
+              thumbnailUrl: `https://picsum.photos/400/600?random=${c.id}`, // Mock thumbnail with different images
+              views: Math.floor(Math.random() * 50000) + 10000,
+              engagement: Math.floor(Math.random() * 15) + 5,
+              likes: Math.floor(Math.random() * 5000) + 500,
+              comments: Math.floor(Math.random() * 200) + 20,
+              completedDate: c.updatedAt,
+              paymentAmount: c.paymentAmount || 0
             }));
           setCompletedVideos(completed);
         }
@@ -97,6 +103,52 @@ const CreatorProfile = () => {
           </div>
         </div>
       </div>
+
+      {/* About Section */}
+      <div className="card">
+        <h2 className="text-xl font-semibold mb-4">About</h2>
+        <div className="space-y-4">
+          <div>
+            <p className="text-muted-foreground leading-relaxed">
+              Passionate content creator specializing in lifestyle, fashion, and beauty content. 
+              I create authentic, engaging videos that resonate with audiences and deliver 
+              measurable results for brands. With a focus on storytelling and visual appeal, 
+              I help brands connect with their target audience through compelling video content.
+            </p>
+          </div>
+          
+          <div className="pt-4 border-t">
+            <div className="text-center">
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <IndianRupee size={20} className="text-primary" />
+                <span className="text-lg font-semibold">₹15,000 - ₹50,000</span>
+              </div>
+              <p className="text-sm text-muted-foreground">Cost per Video</p>
+            </div>
+          </div>
+          
+          <div className="pt-4 border-t">
+            <h3 className="font-medium mb-2">Content Categories</h3>
+            <div className="flex flex-wrap gap-2">
+              {user?.categories?.map((category, index) => (
+                <span 
+                  key={index}
+                  className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-full"
+                >
+                  {category}
+                </span>
+              )) || (
+                <>
+                  <span className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-full">Lifestyle</span>
+                  <span className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-full">Fashion</span>
+                  <span className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-full">Beauty</span>
+                  <span className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-full">Tech Reviews</span>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
       
       {/* Completed Videos Grid */}
       <div>
@@ -108,30 +160,43 @@ const CreatorProfile = () => {
             <p className="text-muted-foreground mt-4">Loading videos...</p>
           </div>
         ) : completedVideos.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
             {completedVideos.map(video => (
-              <div key={video.id} className="card hover:shadow-md transition-shadow">
-                <div className="aspect-video rounded-md overflow-hidden bg-muted">
+              <div key={video.id} className="group cursor-pointer">
+                {/* Reel-like Video Container */}
+                <div className="relative aspect-[9/16] rounded-lg overflow-hidden bg-muted shadow-lg group-hover:shadow-xl transition-all duration-300">
                   <img 
                     src={video.thumbnailUrl} 
                     alt={video.campaignName}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                </div>
-                
-                <div className="mt-4">
-                  <h3 className="font-medium">{video.campaignName}</h3>
-                  <p className="text-sm text-muted-foreground">{video.brandName}</p>
                   
-                  <div className="flex justify-between items-center mt-2 text-sm">
-                    <span className="text-muted-foreground">
-                      {new Date(video.completedDate).toLocaleDateString()}
-                    </span>
-                    <div className="flex items-center gap-4">
-                      <span>{video.views.toLocaleString()} views</span>
-                      <span>{video.engagement}% engagement</span>
+                  {/* Play Button Overlay */}
+                  <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center">
+                      <Play size={20} className="text-gray-800 ml-1" />
                     </div>
                   </div>
+                  
+                  
+                  {/* Payment Badge */}
+                  {video.paymentAmount > 0 && (
+                    <div className="absolute top-2 right-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full font-medium">
+                      ₹{video.paymentAmount.toLocaleString()}
+                    </div>
+                  )}
+                </div>
+                
+                {/* Video Info */}
+                <div className="mt-2">
+                  <h3 className="font-medium text-sm line-clamp-1">{video.campaignName}</h3>
+                  <p className="text-xs text-muted-foreground">{video.brandName}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {new Date(video.completedDate).toLocaleDateString('en-US', { 
+                      month: 'short', 
+                      day: 'numeric' 
+                    })}
+                  </p>
                 </div>
               </div>
             ))}

@@ -1,18 +1,24 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../stores/auth';
 import { useCampaignStore, Campaign } from '../../stores/campaign';
 import CampaignCard from '../../components/common/CampaignCard';
 import CreatorCampaignTimelineModal from '../../components/common/CreatorCampaignTimelineModal';
+import CommentModal from '../../components/common/CommentModal';
+import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { Loader } from 'lucide-react';
 
 const CreatorCampaigns = () => {
+  const navigate = useNavigate();
   const { user } = useAuthStore();
   const { getCampaignsByCreator } = useCampaignStore();
   const [campaigns, setCampaigns] = useState([]);
-  const [activeTab, setActiveTab] = useState('ongoing');
+  const [activeTab, setActiveTab] = useLocalStorage('creator-campaigns-active-tab', 'ongoing');
   const [isLoading, setIsLoading] = useState(true);
   const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null);
   const [isTimelineModalOpen, setIsTimelineModalOpen] = useState(false);
+  const [showCommentModal, setShowCommentModal] = useState(false);
+  const [commentCampaign, setCommentCampaign] = useState<Campaign | null>(null);
   
   useEffect(() => {
     const loadCampaigns = async () => {
@@ -45,6 +51,18 @@ const CreatorCampaigns = () => {
     if (campaign) {
       setSelectedCampaign(campaign);
       setIsTimelineModalOpen(true);
+    }
+  };
+
+  const handleViewDetails = (campaignId: string) => {
+    navigate(`/creator/campaigns/details/${campaignId}`);
+  };
+
+  const handleComment = (campaignId: string) => {
+    const campaign = campaigns.find(c => c.id === campaignId);
+    if (campaign) {
+      setCommentCampaign(campaign);
+      setShowCommentModal(true);
     }
   };
 
@@ -93,8 +111,9 @@ const CreatorCampaigns = () => {
             <CampaignCard
               key={campaign.id}
               campaign={campaign}
-              onViewDetails={handleViewTimeline}
+              onViewDetails={handleViewDetails}
               onViewTimeline={handleViewTimeline}
+              onComment={handleComment}
             />
           ))}
         </div>
@@ -116,6 +135,15 @@ const CreatorCampaigns = () => {
         campaign={selectedCampaign}
         isOpen={isTimelineModalOpen}
         onClose={handleCloseTimelineModal}
+      />
+
+      <CommentModal
+        campaign={commentCampaign}
+        isOpen={showCommentModal}
+        onClose={() => {
+          setShowCommentModal(false);
+          setCommentCampaign(null);
+        }}
       />
     </>
   );

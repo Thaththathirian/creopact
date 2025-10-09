@@ -1,6 +1,8 @@
 import { useEffect, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './stores/auth';
+import { useAuth } from './hooks/useAuth';
+import AuthWrapper from './components/common/AuthWrapper';
 import { Loader } from 'lucide-react';
 
 // Layout Components
@@ -17,6 +19,8 @@ const BrandSignup = lazy(() => import('./pages/auth/brand/Signup'));
 const CreatorDashboard = lazy(() => import('./pages/creator/Dashboard'));
 const CreatorBrands = lazy(() => import('./pages/creator/Brands'));
 const CreatorCampaigns = lazy(() => import('./pages/creator/Campaigns'));
+const CampaignDetails = lazy(() => import('./pages/creator/CampaignDetails'));
+const CampaignTimeline = lazy(() => import('./pages/creator/CampaignTimeline'));
 const CreatorProfile = lazy(() => import('./pages/creator/Profile'));
 const CreatorWallet = lazy(() => import('./pages/creator/Wallet'));
 const CreatorSettings = lazy(() => import('./pages/creator/Settings'));
@@ -69,6 +73,7 @@ const FinancialOperations = lazy(() => import('./pages/admin/super-admin/Financi
 const SupportSystem = lazy(() => import('./pages/admin/super-admin/SupportSystem'));
 const TeamManagement = lazy(() => import('./pages/admin/super-admin/TeamManagement'));
 const CreatorSourcing = lazy(() => import('./pages/admin/super-admin/CreatorSourcing'));
+const CreatorVerification = lazy(() => import('./pages/admin/super-admin/CreatorVerification'));
 
 // Loading Component
 const LoadingFallback = () => (
@@ -77,11 +82,32 @@ const LoadingFallback = () => (
   </div>
 );
 
+// Default Redirect Component
+const DefaultRedirect = () => {
+  const { user, isAuthenticated } = useAuth();
+  
+  if (isAuthenticated && user) {
+    return <Navigate to={`/${user.type}/dashboard`} replace />;
+  }
+  
+  return <Navigate to="/login" replace />;
+};
+
 // Protected Route Component
 const ProtectedRoute = ({ children, userType }: { children: React.ReactNode; userType?: string }) => {
-  const { user, isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated, isLoading } = useAuth();
   
-  if (!isAuthenticated) {
+  // Show loading while checking authentication
+  if (isLoading) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+  
+  // Only redirect if we're sure user is not authenticated (not loading)
+  if (!isAuthenticated && !isLoading) {
     return <Navigate to="/login" replace />;
   }
   
@@ -100,8 +126,9 @@ function App() {
   }, [checkAuth]);
   
   return (
-    <Suspense fallback={<LoadingFallback />}>
-      <Routes>
+    <AuthWrapper>
+      <Suspense fallback={<LoadingFallback />}>
+        <Routes>
         {/* Public Auth Routes */}
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<Login />} />
@@ -119,6 +146,8 @@ function App() {
           <Route path="dashboard" element={<CreatorDashboard />} />
           <Route path="brands" element={<CreatorBrands />} />
           <Route path="campaigns" element={<CreatorCampaigns />} />
+          <Route path="campaigns/details/:campaignId" element={<CampaignDetails />} />
+          <Route path="campaigns/timeline/:campaignId" element={<CampaignTimeline />} />
           <Route path="profile" element={<CreatorProfile />} />
           <Route path="wallet" element={<CreatorWallet />} />
           <Route path="settings" element={<CreatorSettings />} />
@@ -197,6 +226,7 @@ function App() {
           <Route path="home" element={<SuperAdminHome />} />
           <Route path="users" element={<UserManagement />} />
           <Route path="creator-search" element={<CreatorSearch />} />
+          <Route path="creator-verification" element={<CreatorVerification />} />
           <Route path="brand-search" element={<AdminBrandSearch />} />
           <Route path="brand-posts" element={<BrandPosts />} />
           <Route path="sales-reports" element={<SalesReports />} />
@@ -209,10 +239,11 @@ function App() {
         </Route>
         
         {/* Default Redirect */}
-        <Route path="/" element={<Navigate to="/login" replace />} />
-        <Route path="*" element={<Navigate to="/login" replace />} />
-      </Routes>
-    </Suspense>
+        <Route path="/" element={<DefaultRedirect />} />
+        <Route path="*" element={<DefaultRedirect />} />
+        </Routes>
+      </Suspense>
+    </AuthWrapper>
   );
 }
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Campaign } from '../../stores/campaign';
 import { clsx } from 'clsx';
-import { Calendar, Clock, MapPin, Tag, ChevronDown, ChevronUp, MessageSquare, IndianRupee } from 'lucide-react';
+import { Calendar, Clock, MapPin, Tag, ChevronDown, ChevronUp, MessageSquare, IndianRupee, MessageCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
 interface CampaignCardProps {
@@ -11,6 +11,7 @@ interface CampaignCardProps {
   onReject?: (id: string) => void;
   onViewDetails?: (id: string) => void;
   onViewTimeline?: (id: string) => void;
+  onComment?: (id: string) => void;
 }
 
 const CampaignCard = ({ 
@@ -19,7 +20,8 @@ const CampaignCard = ({
   onAccept, 
   onReject, 
   onViewDetails,
-  onViewTimeline
+  onViewTimeline,
+  onComment
 }: CampaignCardProps) => {
   const [expanded, setExpanded] = useState(false);
   
@@ -168,6 +170,16 @@ const CampaignCard = ({
               className="btn btn-primary text-xs"
             >
               View Timeline
+            </button>
+          )}
+          
+          {onComment && (
+            <button 
+              onClick={() => onComment(campaign.id)}
+              className="btn btn-outline text-xs flex items-center gap-1"
+            >
+              <MessageCircle size={14} />
+              Comment
             </button>
           )}
           
