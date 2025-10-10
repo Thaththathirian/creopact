@@ -40,7 +40,7 @@ const BrandCampaigns = () => {
   
   const filteredCampaigns = campaigns.filter(campaign => {
     if (activeTab === 'active') {
-      return ['active', 'script_confirmation', 'product_dispatched', 'product_received', 'shoot_started', 'video_uploaded', 'feedback_given'].includes(campaign.status);
+      return ['active', 'script_confirmation', 'product_dispatched', 'product_received', 'shoot_started', 'store_visited', 'shoot_completed', 'video_uploaded', 'feedback_given'].includes(campaign.status);
     } else {
       return ['completed', 'rejected'].includes(campaign.status);
     }
@@ -140,6 +140,8 @@ const BrandCampaigns = () => {
             <option value="product_dispatched">Product Dispatched</option>
             <option value="product_received">Product Received</option>
             <option value="shoot_started">Shoot Started</option>
+            <option value="store_visited">Store Visited</option>
+            <option value="shoot_completed">Shoot Completed</option>
             <option value="video_uploaded">Video Uploaded</option>
             <option value="feedback_given">Feedback Given</option>
           </select>

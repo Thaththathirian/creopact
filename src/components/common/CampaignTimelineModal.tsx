@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Campaign, useCampaignStore } from '../../stores/campaign';
+import { Campaign, useCampaignStore, ShootType } from '../../stores/campaign';
 import { 
   X, 
   CheckCircle2, 
@@ -54,11 +54,13 @@ const CampaignTimelineModal = ({ campaign, isOpen, onClose }: CampaignTimelineMo
   if (!isOpen || !campaign) return null;
 
   const getTimelineSteps = (): TimelineStep[] => {
+    const isStoreVisit = campaign.shootType === 'store_visit';
+    
     const baseSteps = [
       {
         id: 'script_confirmation',
-        title: 'Script & Details Confirmation',
-        description: 'Creator confirms script and campaign details',
+        title: isStoreVisit ? 'Script, Shoot Date & Details Confirmation' : 'Script & Details Confirmation',
+        description: isStoreVisit ? 'Creator confirms script, shoot date and campaign details' : 'Creator confirms script and campaign details',
         icon: <FileText size={20} />,
         status: 'completed' as const,
         date: '2025-04-20',
@@ -175,14 +177,17 @@ const CampaignTimelineModal = ({ campaign, isOpen, onClose }: CampaignTimelineMo
           </div>
         )
       },
-      {
-        id: 'product_dispatched',
-        title: 'Product Dispatched by Brand',
-        description: 'Product shipped to creator with tracking details',
-        icon: <Truck size={20} />,
-        status: campaign.status === 'script_confirmation' ? 'current' : 
-               ['product_dispatched', 'product_received', 'shoot_started', 'video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? 'completed' : 'pending',
-        date: campaign.status !== 'script_confirmation' ? '2025-04-22' : undefined,
+      
+      // Home Shoot Specific Steps
+      ...(isStoreVisit ? [] : [
+        {
+          id: 'product_dispatched',
+          title: 'Product Dispatched by Brand',
+          description: 'Product shipped to creator with tracking details',
+          icon: <Truck size={20} />,
+          status: campaign.status === 'script_confirmation' ? 'current' : 
+                 ['product_dispatched', 'product_received', 'shoot_started', 'video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? 'completed' : 'pending',
+          date: campaign.status !== 'script_confirmation' ? '2025-04-22' : undefined,
         details: campaign.status === 'script_confirmation' ? (
           <div className="mt-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
             <p className="text-sm text-blue-800 mb-2">
@@ -303,15 +308,15 @@ const CampaignTimelineModal = ({ campaign, isOpen, onClose }: CampaignTimelineMo
             </div>
           </div>
         ) : null
-      },
-      {
-        id: 'product_received',
-        title: 'Product Received',
-        description: 'Creator confirms receipt of product',
-        icon: <Package size={20} />,
-        status: ['product_received', 'shoot_started', 'video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? 'completed' :
-               campaign.status === 'product_dispatched' ? 'current' : 'pending',
-        date: ['product_received', 'shoot_started', 'video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? '2025-04-24' : undefined,
+        },
+        {
+          id: 'product_received',
+          title: 'Product Received',
+          description: 'Creator confirms receipt of product',
+          icon: <Package size={20} />,
+          status: ['product_received', 'shoot_started', 'video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? 'completed' :
+                 campaign.status === 'product_dispatched' ? 'current' : 'pending',
+          date: ['product_received', 'shoot_started', 'video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? '2025-04-24' : undefined,
         details: ['product_received', 'shoot_started', 'video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? (
           <div className="mt-2 p-3 bg-green-50 rounded-lg border border-green-200">
             <p className="text-sm text-green-800">
@@ -320,16 +325,61 @@ const CampaignTimelineModal = ({ campaign, isOpen, onClose }: CampaignTimelineMo
               ✓ Ready to start content creation
             </p>
           </div>
-        ) : undefined
-      },
-      {
-        id: 'shoot_started',
-        title: 'Shoot Started',
-        description: 'Creator begins content creation process',
-        icon: <Camera size={20} />,
-        status: ['shoot_started', 'video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? 'completed' :
-               campaign.status === 'product_received' ? 'current' : 'pending',
-        date: ['shoot_started', 'video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? '2025-04-25' : undefined,
+          ) : undefined
+        }
+      ]),
+      
+      // Store Visit Specific Steps
+      ...(isStoreVisit ? [
+        {
+          id: 'store_visited',
+          title: 'Store Visited',
+          description: 'Creator visits the store for content creation',
+          icon: <Camera size={20} />,
+          status: ['store_visited', 'shoot_completed', 'video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? 'completed' :
+                 campaign.status === 'script_confirmation' ? 'current' : 'pending',
+          date: ['store_visited', 'shoot_completed', 'video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? '2025-04-25' : undefined,
+          details: ['store_visited', 'shoot_completed', 'video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? (
+            <div className="mt-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
+              <p className="text-sm text-blue-800 mb-2">
+                <strong>Store Visit Completed</strong>
+              </p>
+              <div className="space-y-1 text-xs text-blue-700">
+                <p><strong>Store:</strong> {campaign.storeAddress || 'Brand Store Location'}</p>
+                <p><strong>Visit Date:</strong> {campaign.storeVisitDate ? new Date(campaign.storeVisitDate).toLocaleDateString() : '2025-04-25'}</p>
+                <p>✓ Store visit completed successfully</p>
+                <p>✓ Content creation initiated</p>
+              </div>
+            </div>
+          ) : undefined
+        },
+        {
+          id: 'shoot_completed',
+          title: 'Shoot Completed',
+          description: 'Creator completes content creation at store',
+          icon: <Camera size={20} />,
+          status: ['shoot_completed', 'video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? 'completed' :
+                 campaign.status === 'store_visited' ? 'current' : 'pending',
+          date: ['shoot_completed', 'video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? '2025-04-26' : undefined,
+          details: ['shoot_completed', 'video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? (
+            <div className="mt-2 p-3 bg-purple-50 rounded-lg border border-purple-200">
+              <p className="text-sm text-purple-800">
+                📸 Content creation completed<br/>
+                🎬 Following approved script<br/>
+                ✅ Ready for video upload
+              </p>
+            </div>
+          ) : undefined
+        }
+      ] : [
+        {
+          id: 'shoot_started',
+          title: 'Shoot Started',
+          description: 'Creator begins content creation process',
+          icon: <Camera size={20} />,
+          status: ['shoot_started', 'video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? 'completed' :
+                 campaign.status === 'product_received' ? 'current' : 'pending',
+          date: ['shoot_started', 'video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? '2025-04-25' : undefined,
         details: ['shoot_started', 'video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? (
           <div className="mt-2 p-3 bg-purple-50 rounded-lg border border-purple-200">
             <p className="text-sm text-purple-800">
@@ -338,15 +388,17 @@ const CampaignTimelineModal = ({ campaign, isOpen, onClose }: CampaignTimelineMo
               ⏱️ Estimated completion: 2-3 days
             </p>
           </div>
-        ) : undefined
-      },
+          ) : undefined
+        }
+      ]),
+      
       {
         id: 'video_uploaded',
         title: 'Video Upload',
         description: 'Creator uploads completed video for review',
         icon: <Upload size={20} />,
         status: ['video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? 'completed' :
-               campaign.status === 'shoot_started' ? 'current' : 'pending',
+               (isStoreVisit ? campaign.status === 'shoot_completed' : campaign.status === 'shoot_started') ? 'current' : 'pending',
         date: ['video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? '2025-04-27' : undefined,
         details: ['video_uploaded', 'feedback_given', 'completed'].includes(campaign.status) ? (
           <div className="mt-2 space-y-3">
@@ -495,12 +547,26 @@ const CampaignTimelineModal = ({ campaign, isOpen, onClose }: CampaignTimelineMo
               <p>✓ Final video approved</p>
               <p>✓ Payment processed to creator</p>
               <p>✓ Content ready for publishing</p>
-              <div className="mt-2">
+              {campaign.videoSubmission && (
+                <div className="mt-2 p-2 bg-green-100 rounded border">
+                  <p className="font-medium">Final Video Details:</p>
+                  <p>📅 Submitted: {new Date(campaign.videoSubmission.submittedDate).toLocaleDateString()}</p>
+                  <p>🔄 Revisions: {campaign.videoSubmission.revisionCount}</p>
+                  <p>💬 Feedback: {campaign.videoSubmission.feedback || 'No feedback provided'}</p>
+                </div>
+              )}
+              <div className="mt-2 flex gap-2">
                 <button 
                   onClick={() => toast.success('Final video downloaded')}
-                  className="text-green-600 hover:underline"
+                  className="text-green-600 hover:underline text-xs"
                 >
                   Download Final Video →
+                </button>
+                <button 
+                  onClick={() => toast.success('Campaign report downloaded')}
+                  className="text-green-600 hover:underline text-xs"
+                >
+                  Download Report →
                 </button>
               </div>
             </div>
@@ -549,6 +615,17 @@ const CampaignTimelineModal = ({ campaign, isOpen, onClose }: CampaignTimelineMo
               <div>
                 <span className="text-muted-foreground">Video Type:</span>
                 <p className="font-medium">{campaign.videoType.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</p>
+              </div>
+              <div>
+                <span className="text-muted-foreground">Shoot Type:</span>
+                <p className="font-medium">
+                  {campaign.shootType === 'store_visit' ? '🏪 Store Visit' : '🏠 Home Shoot'}
+                  {campaign.shootType === 'store_visit' && campaign.storeAddress && (
+                    <span className="block text-xs text-muted-foreground mt-1">
+                      {campaign.storeAddress}
+                    </span>
+                  )}
+                </p>
               </div>
             </div>
           </div>

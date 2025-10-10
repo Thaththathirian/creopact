@@ -35,6 +35,8 @@ const CampaignCard = ({
       product_dispatched: { color: 'bg-indigo-100 text-indigo-800', label: 'Product Dispatched' },
       product_received: { color: 'bg-cyan-100 text-cyan-800', label: 'Product Received' },
       shoot_started: { color: 'bg-teal-100 text-teal-800', label: 'Shoot Started' },
+      store_visited: { color: 'bg-blue-100 text-blue-800', label: 'Store Visited' },
+      shoot_completed: { color: 'bg-emerald-100 text-emerald-800', label: 'Shoot Completed' },
       video_uploaded: { color: 'bg-lime-100 text-lime-800', label: 'Video Uploaded' },
       feedback_given: { color: 'bg-amber-100 text-amber-800', label: 'Feedback Given' },
       completed: { color: 'bg-green-100 text-green-800', label: 'Completed' },
@@ -78,6 +80,11 @@ const CampaignCard = ({
             )}>
               {campaign.campaignType === 'paid' ? 'Paid' : 'Barter'}
             </span>
+            {campaign.shootType && (
+              <span className="text-xs px-2 py-1 rounded-full font-medium bg-blue-100 text-blue-700">
+                {campaign.shootType === 'store_visit' ? '🏪 Store' : '🏠 Home'}
+              </span>
+            )}
           </div>
           
           <h3 className="text-lg font-semibold">{campaign.campaignName}</h3>

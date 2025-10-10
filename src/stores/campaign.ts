@@ -10,10 +10,14 @@ export type CampaignStatus =
   'product_dispatched' | 
   'product_received' | 
   'shoot_started' | 
+  'store_visited' |
+  'shoot_completed' |
   'video_uploaded' | 
   'feedback_given' | 
   'completed' | 
   'rejected';
+
+export type ShootType = 'home_shoot' | 'store_visit';
 
 export type VideoType = 'open_box' | 'product_review' | 'transformation';
 
@@ -34,6 +38,9 @@ export interface Campaign {
   state?: string;
   location?: string;
   status: CampaignStatus;
+  shootType?: ShootType;
+  storeAddress?: string;
+  storeVisitDate?: string;
   creators?: {
     id: string;
     name: string;
@@ -72,6 +79,7 @@ interface CampaignState {
   getCampaignsByCreator: (creatorId: string) => Promise<Campaign[]>;
   updateCampaignStatus: (campaignId: string, status: CampaignStatus) => Promise<Campaign>;
   updateCampaignData: (campaignId: string, data: Partial<Campaign>) => Promise<Campaign>;
+  deleteCampaign: (campaignId: string) => Promise<void>;
   dispatchProduct: (campaignId: string, trackingDetails: any) => Promise<Campaign>;
   confirmProductReceived: (campaignId: string) => Promise<Campaign>;
   startContentCreation: (campaignId: string) => Promise<Campaign>;
@@ -99,6 +107,7 @@ const mockCampaigns: Campaign[] = [
     state: 'California',
     location: 'Los Angeles',
     status: 'script_confirmation',
+    shootType: 'home_shoot',
     creators: [
       { id: 'creator-123', name: 'Demo Creator', status: 'script_confirmation' }
     ],
@@ -109,6 +118,37 @@ const mockCampaigns: Campaign[] = [
     },
     createdAt: '2025-04-15T10:30:00Z',
     updatedAt: '2025-04-15T10:30:00Z'
+  },
+  {
+    id: 'campaign-store-1',
+    brandId: 'brand-123',
+    brandName: 'Demo Brand',
+    campaignName: 'Store Experience Campaign',
+    campaignType: 'paid',
+    paymentAmount: 18000,
+    productName: 'Premium Coffee Collection',
+    productLink: 'https://example.com/coffee',
+    productDescription: 'Artisanal coffee beans from different regions with unique flavor profiles',
+    videoType: 'product_review',
+    videoInputs: 'Show the store ambiance, coffee brewing process, and taste different varieties',
+    startDate: '2025-05-01',
+    endDate: '2025-05-31',
+    state: 'California',
+    location: 'Los Angeles',
+    status: 'store_visited',
+    shootType: 'store_visit',
+    storeAddress: '123 Coffee Street, Los Angeles, CA 90210',
+    storeVisitDate: '2025-05-15',
+    creators: [
+      { id: 'creator-456', name: 'Coffee Expert', status: 'store_visited' }
+    ],
+    scriptDetails: {
+      scriptFile: 'coffee-store-script-v1.pdf',
+      additionalNotes: 'Focus on store atmosphere and coffee tasting experience',
+      lastUpdated: '2025-05-10T14:20:00Z'
+    },
+    createdAt: '2025-05-01T09:15:00Z',
+    updatedAt: '2025-05-15T16:30:00Z'
   },
   {
     id: 'campaign-7',
@@ -127,6 +167,7 @@ const mockCampaigns: Campaign[] = [
     state: 'New York',
     location: 'NYC',
     status: 'product_received',
+    shootType: 'home_shoot',
     creators: [
       { id: 'creator-123', name: 'Demo Creator', status: 'product_received' }
     ],
@@ -314,6 +355,43 @@ const mockCampaigns: Campaign[] = [
     updatedAt: '2025-03-15T18:30:00Z'
   },
   {
+    id: 'campaign-completed-store',
+    brandId: 'brand-123',
+    brandName: 'Demo Brand',
+    campaignName: 'Fashion Store Experience',
+    campaignType: 'paid',
+    paymentAmount: 22000,
+    productName: 'Summer Collection',
+    productLink: 'https://example.com/summer-collection',
+    productDescription: 'Latest summer fashion collection with trendy designs and comfortable fabrics',
+    videoType: 'transformation',
+    videoInputs: 'Show different outfit combinations, styling tips, and store atmosphere',
+    startDate: '2025-03-01',
+    endDate: '2025-03-31',
+    state: 'California',
+    location: 'Los Angeles',
+    status: 'completed',
+    shootType: 'store_visit',
+    storeAddress: '456 Fashion Avenue, Los Angeles, CA 90211',
+    storeVisitDate: '2025-03-15',
+    creators: [
+      { id: 'creator-789', name: 'Fashion Influencer', status: 'completed' }
+    ],
+    scriptDetails: {
+      scriptFile: 'fashion-store-script-v2.pdf',
+      additionalNotes: 'Focus on styling versatility and store experience',
+      lastUpdated: '2025-03-10T16:45:00Z'
+    },
+    videoSubmission: {
+      videoUrl: 'https://example.com/final-video.mp4',
+      submittedDate: '2025-03-25T14:30:00Z',
+      feedback: 'Great work! The styling tips were very helpful.',
+      revisionCount: 0
+    },
+    createdAt: '2025-02-28T10:20:00Z',
+    updatedAt: '2025-03-31T17:15:00Z'
+  },
+  {
     id: 'campaign-10',
     brandId: 'brand-321',
     brandName: 'FoodieDelight',
@@ -480,7 +558,8 @@ export const useCampaignStore = create<CampaignState>((set, get) => ({
     const updatedData = {
       status: 'feedback_given' as CampaignStatus,
       videoSubmission: {
-        ...campaign?.videoSubmission,
+        videoUrl: campaign?.videoSubmission?.videoUrl || '',
+        submittedDate: campaign?.videoSubmission?.submittedDate || new Date().toISOString(),
         feedback,
         revisionCount: (campaign?.videoSubmission?.revisionCount || 0) + 1
       }
@@ -490,5 +569,15 @@ export const useCampaignStore = create<CampaignState>((set, get) => ({
   
   approveVideo: async (campaignId) => {
     return get().updateCampaignStatus(campaignId, 'completed');
+  },
+
+  deleteCampaign: async (campaignId) => {
+    set({ isLoading: true });
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    const { campaigns } = get();
+    const updatedCampaigns = campaigns.filter(c => c.id !== campaignId);
+    set({ campaigns: updatedCampaigns, isLoading: false });
   }
 }));
