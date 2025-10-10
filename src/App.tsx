@@ -227,6 +227,8 @@ function App() {
           <Route path="users" element={<UserManagement />} />
           <Route path="creator-search" element={<CreatorSearch />} />
           <Route path="creator-verification" element={<CreatorVerification />} />
+          <Route path="creators" element={<CreatorsList />} />
+          <Route path="creator-lists" element={<CreatorLists />} />
           <Route path="brand-search" element={<AdminBrandSearch />} />
           <Route path="brand-posts" element={<BrandPosts />} />
           <Route path="sales-reports" element={<SalesReports />} />

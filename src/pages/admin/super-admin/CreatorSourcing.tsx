@@ -57,6 +57,17 @@ const CreatorSourcing = () => {
     source: 'all',
     searchTerm: ''
   });
+  const [showAddTarget, setShowAddTarget] = useState(false);
+  const [newTarget, setNewTarget] = useState({
+    name: '',
+    instagramHandle: '',
+    followers: '',
+    engagement: '',
+    categories: '',
+    source: 'Instagram',
+    assignedTo: '',
+    status: 'pending' as SourcingTarget['status']
+  });
   
   // Mock data for demonstration
   const mockSourcingMetrics: SourcingMetric[] = [
@@ -304,6 +315,38 @@ const CreatorSourcing = () => {
       default:
         return <Globe size={16} className="text-gray-500" />;
     }
+  };
+  
+  const handleCreateTarget = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTarget.name.trim() || !newTarget.instagramHandle.trim()) {
+      toast.error('Please fill name and handle');
+      return;
+    }
+    const followersNum = Number(newTarget.followers || 0);
+    const engagementNum = Number(newTarget.engagement || 0);
+    const categoriesArr = newTarget.categories
+      .split(',')
+      .map(c => c.trim())
+      .filter(Boolean);
+    const created: SourcingTarget = {
+      id: `target-${Date.now()}`,
+      name: newTarget.name.trim(),
+      instagramHandle: newTarget.instagramHandle.trim(),
+      followers: isNaN(followersNum) ? 0 : followersNum,
+      engagement: isNaN(engagementNum) ? 0 : engagementNum,
+      categories: categoriesArr.length ? categoriesArr : ['Lifestyle'],
+      status: newTarget.status,
+      assignedTo: newTarget.assignedTo || undefined,
+      contactedAt: newTarget.status !== 'pending' ? new Date().toISOString() : undefined,
+      source: newTarget.source
+    };
+    setSourcingTargets(prev => [created, ...prev]);
+    setShowAddTarget(false);
+    setNewTarget({
+      name: '', instagramHandle: '', followers: '', engagement: '', categories: '', source: 'Instagram', assignedTo: '', status: 'pending'
+    });
+    toast.success('Target added');
   };
   
   const renderMetricsTab = () => (
@@ -597,7 +640,7 @@ const CreatorSourcing = () => {
           <h3 className="text-lg font-semibold text-gray-900">Sourcing Targets</h3>
           <div className="flex items-center gap-3">
             <button
-              onClick={() => toast.success('Add target functionality would be implemented here')}
+              onClick={() => setShowAddTarget(true)}
               className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
               <UserPlus className="h-4 w-4" />
@@ -708,6 +751,70 @@ const CreatorSourcing = () => {
           </button>
         </div>
       </div>
+      
+      {/* Add Target Modal */}
+      {showAddTarget && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl w-full max-w-xl overflow-hidden">
+            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+              <h3 className="text-lg font-semibold text-gray-900">Add Sourcing Target</h3>
+              <button onClick={() => setShowAddTarget(false)} className="text-gray-500 hover:text-gray-700">✕</button>
+            </div>
+            <form onSubmit={handleCreateTarget} className="p-6 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                  <input value={newTarget.name} onChange={e=>setNewTarget(p=>({...p, name:e.target.value}))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Creator name" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Instagram Handle</label>
+                  <input value={newTarget.instagramHandle} onChange={e=>setNewTarget(p=>({...p, instagramHandle:e.target.value}))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="@username" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Followers</label>
+                  <input type="number" value={newTarget.followers} onChange={e=>setNewTarget(p=>({...p, followers:e.target.value}))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="e.g. 25000" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Engagement %</label>
+                  <input type="number" step="0.1" value={newTarget.engagement} onChange={e=>setNewTarget(p=>({...p, engagement:e.target.value}))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="e.g. 4.5" />
+                </div>
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Categories</label>
+                  <input value={newTarget.categories} onChange={e=>setNewTarget(p=>({...p, categories:e.target.value}))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Comma separated, e.g. Beauty, Fashion" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Source</label>
+                  <select value={newTarget.source} onChange={e=>setNewTarget(p=>({...p, source:e.target.value}))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option>Instagram</option>
+                    <option>YouTube</option>
+                    <option>TikTok</option>
+                    <option>Twitter</option>
+                    <option>Referral</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                  <select value={newTarget.status} onChange={e=>setNewTarget(p=>({...p, status:e.target.value as any}))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="pending">Pending</option>
+                    <option value="contacted">Contacted</option>
+                    <option value="interested">Interested</option>
+                    <option value="onboarded">Onboarded</option>
+                    <option value="rejected">Rejected</option>
+                  </select>
+                </div>
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Assigned To (optional)</label>
+                  <input value={newTarget.assignedTo} onChange={e=>setNewTarget(p=>({...p, assignedTo:e.target.value}))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="e.g. Mike Johnson" />
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button type="button" onClick={()=>setShowAddTarget(false)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">Add Target</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
   

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useAdminStore } from '../../../stores/admin';
 import { Creator, CreatorList } from '../../../types/admin';
 import { Users, Filter, Plus, Share2, Eye, Edit3, Trash2, ExternalLink, Search, X, Instagram, Mail, Phone, Star, MapPin, Calendar, List } from 'lucide-react';
@@ -6,6 +7,8 @@ import { toast } from 'react-hot-toast';
 import { clsx } from 'clsx';
 
 const CreatorsList = () => {
+  const location = useLocation();
+  const isSuperAdmin = location.pathname.startsWith('/admin/super-admin');
   const { getCreators, getCreatorLists, createCreatorList, updateCreatorList } = useAdminStore();
   const [creators, setCreators] = useState<Creator[]>([]);
   const [creatorLists, setCreatorLists] = useState<CreatorList[]>([]);
@@ -153,13 +156,15 @@ const CreatorsList = () => {
         </div>
 
         <div className="flex gap-2">
-          <a
-            href="/admin/campaign-manager/creator-lists"
-            className="btn btn-outline flex items-center gap-2"
-          >
-            <List size={16} />
-            Manage Lists
-          </a>
+          {!isSuperAdmin && (
+            <a
+              href="/admin/campaign-manager/creator-lists"
+              className="btn btn-outline flex items-center gap-2"
+            >
+              <List size={16} />
+              Manage Lists
+            </a>
+          )}
           
           <button
             onClick={() => setShowCreateList(true)}

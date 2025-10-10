@@ -193,6 +193,183 @@ const CampaignManagement = () => {
       createdAt: '2025-04-05T08:45:00Z',
       updatedAt: '2025-04-11T09:30:00Z'
     }
+    ,
+    {
+      id: 'campaign-6',
+      brandId: 'brand-6',
+      brandName: 'HomeTech Appliances',
+      campaignName: 'Smart Vacuum Cleaner',
+      campaignType: 'paid',
+      paymentAmount: 28000,
+      productName: 'RoboClean X2',
+      productLink: 'https://example.com/roboclean-x2',
+      productDescription: 'Robot vacuum with LiDAR navigation and app control',
+      videoType: 'product_review',
+      videoInputs: 'Show mapping, suction test, and mobile app controls',
+      startDate: '2025-04-05',
+      endDate: '2025-05-05',
+      state: 'Karnataka',
+      location: 'Bangalore',
+      status: 'script_confirmation',
+      creators: [
+        { id: 'creator-6', name: 'Priya Kumar', status: 'script_confirmation' }
+      ],
+      createdAt: '2025-04-01T10:00:00Z',
+      updatedAt: '2025-04-18T12:00:00Z'
+    },
+    {
+      id: 'campaign-7',
+      brandId: 'brand-7',
+      brandName: 'UrbanWear',
+      campaignName: 'Streetwear Drop',
+      campaignType: 'barter',
+      productName: 'Capsule Streetwear Kit',
+      productDescription: 'Hoodie, joggers and cap bundle',
+      videoType: 'transformation',
+      videoInputs: 'Outfit transitions and styling tips',
+      startDate: '2025-04-08',
+      endDate: '2025-05-08',
+      state: 'Telangana',
+      location: 'Hyderabad',
+      status: 'product_dispatched',
+      creators: [
+        { id: 'creator-7', name: 'StreetStyle Neo', status: 'product_dispatched' }
+      ],
+      createdAt: '2025-04-06T09:30:00Z',
+      updatedAt: '2025-04-16T09:30:00Z'
+    },
+    {
+      id: 'campaign-8',
+      brandId: 'brand-8',
+      brandName: 'NutriLife',
+      campaignName: 'Protein Bar Review',
+      campaignType: 'paid',
+      paymentAmount: 18000,
+      productName: 'NutriLife Energy Bars',
+      productLink: 'https://example.com/nl-bars',
+      productDescription: 'High-protein low-sugar snack bars',
+      videoType: 'open_box',
+      videoInputs: 'Taste test, macros and use-cases',
+      startDate: '2025-04-01',
+      endDate: '2025-04-25',
+      state: 'Punjab',
+      location: 'Ludhiana',
+      status: 'product_received',
+      creators: [
+        { id: 'creator-8', name: 'FitWithArjun', status: 'product_received' }
+      ],
+      createdAt: '2025-03-29T08:00:00Z',
+      updatedAt: '2025-04-12T08:00:00Z'
+    },
+    {
+      id: 'campaign-9',
+      brandId: 'brand-9',
+      brandName: 'GameOn',
+      campaignName: 'Pro Controller Launch',
+      campaignType: 'paid',
+      paymentAmount: 42000,
+      productName: 'GO Elite Controller',
+      productLink: 'https://example.com/go-elite',
+      productDescription: 'Hall-effect sticks, back paddles, and trigger locks',
+      videoType: 'product_review',
+      videoInputs: 'Latency test and build quality demo',
+      startDate: '2025-04-12',
+      endDate: '2025-05-12',
+      state: 'Maharashtra',
+      location: 'Pune',
+      status: 'shoot_started',
+      creators: [
+        { id: 'creator-9', name: 'GG Rahul', status: 'shoot_started' }
+      ],
+      createdAt: '2025-04-10T11:00:00Z',
+      updatedAt: '2025-04-20T11:00:00Z'
+    },
+    {
+      id: 'campaign-10',
+      brandId: 'brand-10',
+      brandName: 'ZenLiving',
+      campaignName: 'Essential Oil Diffuser',
+      campaignType: 'barter',
+      productName: 'MistAura Diffuser',
+      productDescription: 'Ultrasonic diffuser with ambient lights',
+      videoType: 'open_box',
+      videoInputs: 'Unboxing with ambience shots',
+      startDate: '2025-04-02',
+      endDate: '2025-05-02',
+      state: 'Kerala',
+      location: 'Kochi',
+      status: 'video_uploaded',
+      creators: [
+        { id: 'creator-10', name: 'CalmByMaya', status: 'video_uploaded' }
+      ],
+      createdAt: '2025-03-31T07:45:00Z',
+      updatedAt: '2025-04-22T07:45:00Z'
+    },
+    {
+      id: 'campaign-11',
+      brandId: 'brand-11',
+      brandName: 'RidePro',
+      campaignName: 'Helmet Safety Series',
+      campaignType: 'paid',
+      paymentAmount: 22000,
+      productName: 'RP-500 Helmet',
+      productLink: 'https://example.com/rp-500',
+      productDescription: 'ISI certified helmet with pin-lock visor',
+      videoType: 'product_review',
+      videoInputs: 'Durability test and anti-fog demo',
+      startDate: '2025-03-20',
+      endDate: '2025-04-20',
+      state: 'Rajasthan',
+      location: 'Jaipur',
+      status: 'feedback_given',
+      creators: [
+        { id: 'creator-11', name: 'MotoNikhil', status: 'feedback_given' }
+      ],
+      createdAt: '2025-03-18T06:10:00Z',
+      updatedAt: '2025-04-18T06:10:00Z'
+    },
+    {
+      id: 'campaign-12',
+      brandId: 'brand-12',
+      brandName: 'AquaPure',
+      campaignName: 'Water Purifier Rollout',
+      campaignType: 'paid',
+      paymentAmount: 50000,
+      productName: 'AquaPure Ultra RO',
+      productLink: 'https://example.com/ap-ultra',
+      productDescription: 'RO+UV purifier with mineralizer',
+      videoType: 'product_review',
+      videoInputs: 'Installation time-lapse and TDS tests',
+      startDate: '2025-02-15',
+      endDate: '2025-03-15',
+      state: 'Haryana',
+      location: 'Gurugram',
+      status: 'completed',
+      creators: [
+        { id: 'creator-12', name: 'TechWithIshita', status: 'completed' }
+      ],
+      createdAt: '2025-02-10T05:30:00Z',
+      updatedAt: '2025-03-15T17:45:00Z'
+    },
+    {
+      id: 'campaign-13',
+      brandId: 'brand-13',
+      brandName: 'GourmetBox',
+      campaignName: 'Chef’s Tasting Kit',
+      campaignType: 'barter',
+      productName: 'Gourmet Starter Kit',
+      productDescription: 'Assorted sauces and spices for home chefs',
+      videoType: 'open_box',
+      videoInputs: 'Cook-along and plating shots',
+      startDate: '2025-04-04',
+      endDate: '2025-05-04',
+      state: 'West Bengal',
+      location: 'Kolkata',
+      status: 'rejected',
+      rejectionReason: 'Budget mismatch and audience fit concerns',
+      createdAt: '2025-04-02T09:00:00Z',
+      updatedAt: '2025-04-06T09:00:00Z'
+    }
   ];
   
   useEffect(() => {
