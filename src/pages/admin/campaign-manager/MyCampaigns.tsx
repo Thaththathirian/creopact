@@ -3,7 +3,7 @@ import { useCampaignStore } from '../../../stores/campaign';
 import { useAdminStore } from '../../../stores/admin';
 import { Campaign } from '../../../stores/campaign';
 import { SupportTicket } from '../../../types/admin';
-import { Briefcase, CheckCircle2, Clock, AlertTriangle, Headphones, Calendar, IndianRupee, Filter } from 'lucide-react';
+import { Briefcase, CheckCircle2, Clock, AlertTriangle, Headphones, Calendar, IndianRupee, Filter, Phone, MessageCircle, User, Edit, Save, X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
 const MyCampaigns = () => {
@@ -18,6 +18,10 @@ const MyCampaigns = () => {
     month: '',
     year: '',
   });
+  const [editingCampaign, setEditingCampaign] = useState<string | null>(null);
+  const [editingStatus, setEditingStatus] = useState<string>('');
+  const [showCallModal, setShowCallModal] = useState<SupportTicket | null>(null);
+  const [callNotes, setCallNotes] = useState<string>('');
   
   useEffect(() => {
     const loadData = async () => {
@@ -114,6 +118,59 @@ const MyCampaigns = () => {
       toast.success('Ticket resolved successfully!');
     } catch (error) {
       toast.error('Failed to resolve ticket');
+    }
+  };
+
+  const handleStartEditing = (campaignId: string, currentStatus: string) => {
+    setEditingCampaign(campaignId);
+    setEditingStatus(currentStatus);
+  };
+
+  const handleSaveStatus = async (campaignId: string) => {
+    try {
+      await updateCampaignStatus(campaignId, editingStatus as any);
+      setCampaigns(prev => prev.map(campaign => 
+        campaign.id === campaignId ? { ...campaign, status: editingStatus as any } : campaign
+      ));
+      setEditingCampaign(null);
+      setEditingStatus('');
+      toast.success('Campaign status updated successfully!');
+    } catch (error) {
+      toast.error('Failed to update campaign status');
+    }
+  };
+
+  const handleCancelEditing = () => {
+    setEditingCampaign(null);
+    setEditingStatus('');
+  };
+
+  const handleCallTicket = (ticket: SupportTicket) => {
+    setShowCallModal(ticket);
+    setCallNotes('');
+  };
+
+  const handleEndCall = async () => {
+    if (!showCallModal) return;
+    
+    try {
+      // In a real app, this would log the call and update the ticket
+      console.log(`Call ended with ${showCallModal.raisedByName}. Notes: ${callNotes}`);
+      toast.success(`Call logged with ${showCallModal.raisedByName}`);
+      
+      // Optionally resolve the ticket after the call
+      if (callNotes.trim()) {
+        await resolveTicket(showCallModal.id);
+        setSupportTickets(prev => prev.map(ticket => 
+          ticket.id === showCallModal.id ? { ...ticket, status: 'resolved' } : ticket
+        ));
+        toast.success('Ticket resolved after call!');
+      }
+      
+      setShowCallModal(null);
+      setCallNotes('');
+    } catch (error) {
+      toast.error('Failed to log call');
     }
   };
   
@@ -378,22 +435,55 @@ const MyCampaigns = () => {
                       </div>
                       
                       <div className="flex items-center gap-2">
-                        <select
-                          onChange={(e) => handleStatusUpdate(campaign.id, e.target.value)}
-                          className="input text-xs max-w-[150px]"
-                          defaultValue={campaign.status}
-                        >
-                          <option value="pending_approval">Pending Approval</option>
-                          <option value="active">Active</option>
-                          <option value="script_confirmation">Script Confirmation</option>
-                          <option value="product_dispatched">Product Dispatched</option>
-                          <option value="product_received">Product Received</option>
-                          <option value="shoot_started">Shoot Started</option>
-                          <option value="video_uploaded">Video Uploaded</option>
-                          <option value="feedback_given">Feedback Given</option>
-                          <option value="completed">Completed</option>
-                          <option value="rejected">Rejected</option>
-                        </select>
+                        {editingCampaign === campaign.id ? (
+                          <div className="flex items-center gap-2">
+                            <select
+                              value={editingStatus}
+                              onChange={(e) => setEditingStatus(e.target.value)}
+                              className="input text-xs max-w-[150px]"
+                            >
+                              <option value="pending_approval">Pending Approval</option>
+                              <option value="active">Active</option>
+                              <option value="script_confirmation">Script Confirmation</option>
+                              <option value="product_dispatched">Product Dispatched</option>
+                              <option value="product_received">Product Received</option>
+                              <option value="shoot_started">Shoot Started</option>
+                              <option value="store_visited">Store Visited</option>
+                              <option value="shoot_completed">Shoot Completed</option>
+                              <option value="video_uploaded">Video Uploaded</option>
+                              <option value="feedback_given">Feedback Given</option>
+                              <option value="completed">Completed</option>
+                              <option value="rejected">Rejected</option>
+                            </select>
+                            <button
+                              onClick={() => handleSaveStatus(campaign.id)}
+                              className="p-1.5 text-green-600 hover:bg-green-50 rounded-full transition-colors"
+                              title="Save Status"
+                            >
+                              <Save size={14} />
+                            </button>
+                            <button
+                              onClick={handleCancelEditing}
+                              className="p-1.5 text-red-600 hover:bg-red-50 rounded-full transition-colors"
+                              title="Cancel"
+                            >
+                              <X size={14} />
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => handleStartEditing(campaign.id, campaign.status)}
+                              className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-full transition-colors"
+                              title="Edit Status"
+                            >
+                              <Edit size={14} />
+                            </button>
+                            <span className="text-sm text-muted-foreground">
+                              {campaign.status.replace('_', ' ')}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -424,10 +514,27 @@ const MyCampaigns = () => {
                         
                         <p className="text-muted-foreground mb-3">{campaign.brandName}</p>
                         
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
                           <div className="flex items-center gap-2">
                             <Calendar size={14} className="text-muted-foreground" />
-                            <span>Completed: {formatDate(campaign.updatedAt)}</span>
+                            <div>
+                              <div>Completed: {formatDate(campaign.updatedAt)}</div>
+                              <div className="text-xs text-muted-foreground">
+                                {new Date(campaign.updatedAt).toLocaleTimeString('en-US', {
+                                  hour: '2-digit',
+                                  minute: '2-digit'
+                                })}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Clock size={14} className="text-muted-foreground" />
+                            <div>
+                              <div>Duration: {Math.ceil((new Date(campaign.updatedAt).getTime() - new Date(campaign.createdAt).getTime()) / (1000 * 60 * 60 * 24))} days</div>
+                              <div className="text-xs text-muted-foreground">
+                                Started: {formatDate(campaign.startDate)}
+                              </div>
+                            </div>
                           </div>
                           {campaign.campaignType === 'paid' && campaign.paymentAmount && (
                             <div className="flex items-center gap-2">
@@ -515,12 +622,21 @@ const MyCampaigns = () => {
                           </button>
                         )}
                         {ticket.status === 'in_progress' && ticket.assignedTo === currentAdmin?.id && (
-                          <button
-                            onClick={() => handleResolveTicket(ticket.id)}
-                            className="btn btn-success text-xs"
-                          >
-                            Resolve
-                          </button>
+                          <>
+                            <button
+                              onClick={() => handleCallTicket(ticket)}
+                              className="btn btn-primary text-xs flex items-center gap-1"
+                            >
+                              <Phone size={12} />
+                              Call
+                            </button>
+                            <button
+                              onClick={() => handleResolveTicket(ticket.id)}
+                              className="btn btn-success text-xs"
+                            >
+                              Resolve
+                            </button>
+                          </>
                         )}
                       </div>
                     </div>
@@ -535,6 +651,78 @@ const MyCampaigns = () => {
             </div>
           )}
         </>
+      )}
+
+      {/* Call Modal */}
+      {showCallModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg max-w-md w-full p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold">Call Support Ticket</h3>
+              <button
+                onClick={() => setShowCallModal(null)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="bg-muted/30 p-4 rounded-lg">
+                <div className="flex items-center gap-3 mb-2">
+                  <User size={20} className="text-primary" />
+                  <div>
+                    <h4 className="font-medium">{showCallModal.raisedByName}</h4>
+                    <p className="text-sm text-muted-foreground">
+                      {showCallModal.raisedBy === 'brand' ? 'Brand Representative' : 'Creator'}
+                    </p>
+                  </div>
+                </div>
+                <div className="text-sm text-muted-foreground">
+                  <p><strong>Campaign:</strong> {showCallModal.campaignName}</p>
+                  <p><strong>Issue:</strong> {showCallModal.subject}</p>
+                </div>
+              </div>
+              
+              <div className="flex items-center justify-center py-4">
+                <div className="text-center">
+                  <div className="h-16 w-16 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
+                    <Phone size={32} className="text-green-600" />
+                  </div>
+                  <p className="text-lg font-medium">Calling {showCallModal.raisedByName}...</p>
+                  <p className="text-sm text-muted-foreground">Please resolve the issue and take notes</p>
+                </div>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium mb-1">Call Notes</label>
+                <textarea
+                  value={callNotes}
+                  onChange={(e) => setCallNotes(e.target.value)}
+                  placeholder="Document the resolution steps and outcome..."
+                  className="input"
+                  rows={4}
+                />
+              </div>
+            </div>
+            
+            <div className="flex gap-2 mt-6">
+              <button
+                onClick={() => setShowCallModal(null)}
+                className="btn btn-outline flex-1"
+              >
+                Cancel Call
+              </button>
+              <button
+                onClick={handleEndCall}
+                className="btn btn-success flex-1 flex items-center justify-center gap-2"
+              >
+                <Phone size={16} />
+                End Call
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

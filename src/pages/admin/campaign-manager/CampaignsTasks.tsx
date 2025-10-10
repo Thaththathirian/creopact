@@ -21,7 +21,10 @@ import {
   X, 
   IndianRupee, 
   MapPin, 
-  Tag
+  Tag,
+  Mail,
+  Send,
+  Bell
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { clsx } from 'clsx';
@@ -42,7 +45,11 @@ const CampaignsTasks = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [assigneeFilter, setAssigneeFilter] = useState('all');
-  const [activeTab, setActiveTab] = useState<'tasks' | 'campaigns'>('tasks');
+  const [activeTab, setActiveTab] = useState<'tasks' | 'campaigns' | 'team'>('tasks');
+  const [showEmailModal, setShowEmailModal] = useState(false);
+  const [selectedTeamMembers, setSelectedTeamMembers] = useState<string[]>([]);
+  const [emailSubject, setEmailSubject] = useState('');
+  const [emailBody, setEmailBody] = useState('');
   const [newTask, setNewTask] = useState({
     title: '',
     description: '',
@@ -51,13 +58,67 @@ const CampaignsTasks = () => {
     dueDate: ''
   });
   
-  // Mock team members
+  // Mock team members with enhanced email integration
   const teamMembers = [
-    { id: 'cm-1', name: 'John Smith', email: 'john@creatorhub.com', role: 'Campaign Manager' },
-    { id: 'cm-2', name: 'Sarah Wilson', email: 'sarah@creatorhub.com', role: 'Campaign Executive' },
-    { id: 'cm-3', name: 'Mike Johnson', email: 'mike@creatorhub.com', role: 'Campaign Executive' },
-    { id: 'cm-4', name: 'Lisa Brown', email: 'lisa@creatorhub.com', role: 'Campaign Coordinator' }
+    { id: 'cm-1', name: 'John Smith', email: 'john@creatorhub.com', role: 'Campaign Manager', department: 'Operations' },
+    { id: 'cm-2', name: 'Sarah Wilson', email: 'sarah@creatorhub.com', role: 'Campaign Executive', department: 'Campaigns' },
+    { id: 'cm-3', name: 'Mike Johnson', email: 'mike@creatorhub.com', role: 'Campaign Executive', department: 'Campaigns' },
+    { id: 'cm-4', name: 'Lisa Brown', email: 'lisa@creatorhub.com', role: 'Campaign Coordinator', department: 'Support' },
+    { id: 'cm-5', name: 'Alex Chen', email: 'alex@creatorhub.com', role: 'Creative Director', department: 'Creative' },
+    { id: 'cm-6', name: 'Emma Davis', email: 'emma@creatorhub.com', role: 'Analytics Specialist', department: 'Analytics' }
   ];
+  
+  // Email notification function
+  const sendTaskNotification = async (email: string, task: Task) => {
+    // In a real app, this would integrate with an email service like SendGrid, AWS SES, etc.
+    console.log(`Sending email to ${email} about task: ${task.title}`);
+    
+    const emailData = {
+      to: email,
+      subject: `New Task Assigned: ${task.title}`,
+      body: `
+        <h2>New Task Assigned</h2>
+        <p><strong>Task:</strong> ${task.title}</p>
+        <p><strong>Description:</strong> ${task.description}</p>
+        <p><strong>Priority:</strong> ${task.priority}</p>
+        <p><strong>Due Date:</strong> ${formatDate(task.dueDate)}</p>
+        <p><strong>Assigned by:</strong> ${currentAdmin?.name || 'Campaign Manager'}</p>
+        <br>
+        <p>Please log in to the admin panel to view and update the task status.</p>
+        <p><a href="https://admin.creopact.com/tasks">View Task</a></p>
+      `
+    };
+    
+    // Simulate email sending
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    return emailData;
+  };
+  
+  // General email notification function
+  const sendEmailNotification = async (email: string, subject: string, body: string) => {
+    console.log(`Sending email to ${email}: ${subject}`);
+    
+    const emailData = {
+      to: email,
+      subject,
+      body: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <h2 style="color: #333;">${subject}</h2>
+          <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            ${body.replace(/\n/g, '<br>')}
+          </div>
+          <p style="color: #666; font-size: 14px;">
+            This email was sent from the Creopact Admin Panel.<br>
+            <a href="https://admin.creopact.com" style="color: #007bff;">Login to Admin Panel</a>
+          </p>
+        </div>
+      `
+    };
+    
+    // Simulate email sending
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    return emailData;
+  };
   
   useEffect(() => {
     const loadData = async () => {
@@ -88,6 +149,14 @@ const CampaignsTasks = () => {
     try {
       const createdTask = await createTask(newTask);
       setTasks(prev => [...prev, createdTask]);
+      
+      // Send email notification to assigned team member
+      const assignedMember = teamMembers.find(m => m.id === newTask.assignedTo);
+      if (assignedMember) {
+        await sendTaskNotification(assignedMember.email, createdTask);
+        toast.success(`Task created and notification sent to ${assignedMember.name}!`);
+      }
+      
       setShowCreateTask(false);
       setNewTask({
         title: '',
@@ -96,7 +165,6 @@ const CampaignsTasks = () => {
         priority: 'medium',
         dueDate: ''
       });
-      toast.success('Task created successfully!');
     } catch (error) {
       toast.error('Failed to create task');
     }
@@ -317,6 +385,17 @@ const CampaignsTasks = () => {
         >
           <Briefcase size={16} />
           <span>Campaigns</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('team')}
+          className={`flex items-center space-x-2 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+            activeTab === 'team'
+              ? 'bg-white shadow text-primary'
+              : 'hover:bg-white/50'
+          }`}
+        >
+          <Users size={16} />
+          <span>Team & Email</span>
         </button>
       </div>
 
@@ -705,7 +784,15 @@ const CampaignsTasks = () => {
         <>
           {/* Campaign Assignment Section */}
           <div className="card">
-            <h3 className="text-lg font-semibold mb-4">Campaign Assignments</h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold">Campaign Assignments</h3>
+              {currentAdmin?.role !== 'super_admin' && (
+                <div className="flex items-center gap-2 text-xs text-muted-foreground bg-amber-50 px-3 py-1 rounded-full">
+                  <Bell size={14} />
+                  <span>Only Super Admin can edit campaign status</span>
+                </div>
+              )}
+            </div>
             <div className="space-y-3">
               {activeCampaigns.slice(0, 5).map(campaign => (
                 <div key={campaign.id} className="flex items-center justify-between p-4 bg-muted/30 rounded-lg hover:shadow-sm transition-shadow">
@@ -744,15 +831,160 @@ const CampaignsTasks = () => {
                       onChange={(e) => handleCampaignStatusUpdate(campaign.id, e.target.value)}
                       className="input text-xs max-w-[150px]"
                       defaultValue={campaign.status}
+                      disabled={currentAdmin?.role !== 'super_admin'}
                     >
+                      <option value="draft">Draft</option>
                       <option value="pending_approval">Pending Approval</option>
+                      <option value="approved">Approved</option>
                       <option value="active">Active</option>
+                      <option value="script_confirmation">Script Confirmation</option>
+                      <option value="product_dispatched">Product Dispatched</option>
+                      <option value="product_received">Product Received</option>
+                      <option value="shoot_started">Shoot Started</option>
+                      <option value="store_visited">Store Visited</option>
+                      <option value="shoot_completed">Shoot Completed</option>
+                      <option value="video_uploaded">Video Uploaded</option>
+                      <option value="feedback_given">Feedback Given</option>
                       <option value="completed">Completed</option>
                       <option value="rejected">Rejected</option>
                     </select>
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        </>
+      )}
+
+      {activeTab === 'team' && (
+        <>
+          {/* Team Management Section */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Team Members */}
+            <div className="card">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold">Team Members</h3>
+                <button
+                  onClick={() => setShowEmailModal(true)}
+                  className="btn btn-primary flex items-center gap-2"
+                >
+                  <Mail size={16} />
+                  Send Email
+                </button>
+              </div>
+              
+              <div className="space-y-3">
+                {teamMembers.map(member => (
+                  <div key={member.id} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white font-medium">
+                        {member.name.charAt(0)}
+                      </div>
+                      <div>
+                        <h4 className="font-medium">{member.name}</h4>
+                        <p className="text-sm text-muted-foreground">{member.role} • {member.department}</p>
+                        <p className="text-xs text-muted-foreground">{member.email}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => {
+                          // In a real app, this would open a modal to view member details
+                          toast.success(`Viewing ${member.name}'s details`);
+                        }}
+                        className="p-1.5 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-full transition-colors"
+                        title="View Details"
+                      >
+                        <User size={14} />
+                      </button>
+                      <button
+                        onClick={() => {
+                          setSelectedTeamMembers([member.id]);
+                          setEmailSubject(`Quick message for ${member.name}`);
+                          setShowEmailModal(true);
+                        }}
+                        className="p-1.5 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-full transition-colors"
+                        title="Send Email"
+                      >
+                        <Send size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            {/* Email Templates */}
+            <div className="card">
+              <h3 className="text-lg font-semibold mb-4">Email Templates</h3>
+              <div className="space-y-3">
+                <div className="p-3 bg-muted/30 rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
+                     onClick={() => {
+                       setEmailSubject('Task Assignment Notification');
+                       setEmailBody('You have been assigned a new task. Please review and update the status accordingly.');
+                       setShowEmailModal(true);
+                     }}>
+                  <h4 className="font-medium">Task Assignment</h4>
+                  <p className="text-sm text-muted-foreground">Notify team members about new task assignments</p>
+                </div>
+                
+                <div className="p-3 bg-muted/30 rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
+                     onClick={() => {
+                       setEmailSubject('Campaign Status Update');
+                       setEmailBody('Please find the latest update on campaign status and next steps.');
+                       setShowEmailModal(true);
+                     }}>
+                  <h4 className="font-medium">Campaign Update</h4>
+                  <p className="text-sm text-muted-foreground">Send campaign status updates to relevant team members</p>
+                </div>
+                
+                <div className="p-3 bg-muted/30 rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
+                     onClick={() => {
+                       setEmailSubject('Meeting Reminder');
+                       setEmailBody('Reminder: Team meeting scheduled for tomorrow at 10 AM.');
+                       setShowEmailModal(true);
+                     }}>
+                  <h4 className="font-medium">Meeting Reminder</h4>
+                  <p className="text-sm text-muted-foreground">Send meeting reminders and updates</p>
+                </div>
+                
+                <div className="p-3 bg-muted/30 rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
+                     onClick={() => {
+                       setEmailSubject('Weekly Report');
+                       setEmailBody('Please find attached the weekly campaign performance report.');
+                       setShowEmailModal(true);
+                     }}>
+                  <h4 className="font-medium">Weekly Report</h4>
+                  <p className="text-sm text-muted-foreground">Share weekly performance reports with the team</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          {/* Team Statistics */}
+          <div className="card">
+            <h3 className="text-lg font-semibold mb-4">Team Performance</h3>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div className="text-center p-4 bg-primary/5 rounded-lg">
+                <Users size={24} className="mx-auto mb-2 text-primary" />
+                <h4 className="font-bold text-lg">{teamMembers.length}</h4>
+                <p className="text-sm text-muted-foreground">Total Members</p>
+              </div>
+              <div className="text-center p-4 bg-blue-500/5 rounded-lg">
+                <Briefcase size={24} className="mx-auto mb-2 text-blue-500" />
+                <h4 className="font-bold text-lg">{activeCampaigns.length}</h4>
+                <p className="text-sm text-muted-foreground">Active Campaigns</p>
+              </div>
+              <div className="text-center p-4 bg-green-500/5 rounded-lg">
+                <CheckCircle2 size={24} className="mx-auto mb-2 text-green-500" />
+                <h4 className="font-bold text-lg">{completedTasks.length}</h4>
+                <p className="text-sm text-muted-foreground">Completed Tasks</p>
+              </div>
+              <div className="text-center p-4 bg-orange-500/5 rounded-lg">
+                <Clock size={24} className="mx-auto mb-2 text-orange-500" />
+                <h4 className="font-bold text-lg">{pendingTasks.length}</h4>
+                <p className="text-sm text-muted-foreground">Pending Tasks</p>
+              </div>
             </div>
           </div>
         </>
@@ -975,6 +1207,122 @@ const CampaignsTasks = () => {
                 className="btn btn-destructive flex-1"
               >
                 Delete Task
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Email Modal */}
+      {showEmailModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg max-w-2xl w-full p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold">Send Email</h3>
+              <button
+                onClick={() => {
+                  setShowEmailModal(false);
+                  setSelectedTeamMembers([]);
+                  setEmailSubject('');
+                  setEmailBody('');
+                }}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">Select Recipients</label>
+                <div className="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto border rounded-lg p-2">
+                  {teamMembers.map(member => (
+                    <label key={member.id} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={selectedTeamMembers.includes(member.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedTeamMembers(prev => [...prev, member.id]);
+                          } else {
+                            setSelectedTeamMembers(prev => prev.filter(id => id !== member.id));
+                          }
+                        }}
+                        className="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded"
+                      />
+                      <span>{member.name}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium mb-1">Subject</label>
+                <input
+                  type="text"
+                  value={emailSubject}
+                  onChange={(e) => setEmailSubject(e.target.value)}
+                  placeholder="Email subject"
+                  className="input"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium mb-1">Message</label>
+                <textarea
+                  value={emailBody}
+                  onChange={(e) => setEmailBody(e.target.value)}
+                  placeholder="Type your message here..."
+                  className="input"
+                  rows={6}
+                />
+              </div>
+            </div>
+            
+            <div className="flex gap-2 mt-6">
+              <button
+                onClick={() => {
+                  setShowEmailModal(false);
+                  setSelectedTeamMembers([]);
+                  setEmailSubject('');
+                  setEmailBody('');
+                }}
+                className="btn btn-outline flex-1"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={async () => {
+                  if (selectedTeamMembers.length === 0) {
+                    toast.error('Please select at least one recipient');
+                    return;
+                  }
+                  
+                  if (!emailSubject.trim() || !emailBody.trim()) {
+                    toast.error('Please fill in subject and message');
+                    return;
+                  }
+                  
+                  // Send emails to selected team members
+                  const recipients = selectedTeamMembers.map(id => 
+                    teamMembers.find(m => m.id === id)?.email
+                  ).filter(Boolean);
+                  
+                  for (const email of recipients) {
+                    await sendEmailNotification(email, emailSubject, emailBody);
+                  }
+                  
+                  toast.success(`Email sent to ${recipients.length} team member(s)!`);
+                  setShowEmailModal(false);
+                  setSelectedTeamMembers([]);
+                  setEmailSubject('');
+                  setEmailBody('');
+                }}
+                className="btn btn-primary flex-1"
+                disabled={selectedTeamMembers.length === 0 || !emailSubject.trim() || !emailBody.trim()}
+              >
+                <Send size={16} className="mr-2" />
+                Send Email
               </button>
             </div>
           </div>

@@ -36,7 +36,219 @@ const BrandPostVerification = () => {
     loadCampaigns();
   }, [getCampaigns]);
   
-  const filteredCampaigns = campaigns.filter(campaign => {
+  // Enhanced sample data for Brand Post Verification
+  const sampleBrandPosts = [
+    // Requested Posts
+    {
+      id: 'bp-1',
+      campaignName: 'Summer Skincare Launch',
+      brandName: 'Eco Beauty',
+      status: 'pending_approval',
+      startDate: '2025-05-01',
+      endDate: '2025-05-30',
+      campaignType: 'paid',
+      paymentAmount: 25000,
+      productName: 'Hydrating Serum',
+      productDescription: 'A lightweight hydrating serum with hyaluronic acid for daily skincare routine',
+      videoType: 'product_review',
+      videoInputs: 'Focus on before/after skin hydration and morning routine integration',
+      location: 'Los Angeles',
+      state: 'California',
+      createdAt: '2025-04-20T10:30:00Z',
+      updatedAt: '2025-04-20T10:30:00Z',
+      priority: 'high'
+    },
+    {
+      id: 'bp-2',
+      campaignName: 'Tech Gadget Review',
+      brandName: 'TechGear Pro',
+      status: 'pending_approval',
+      startDate: '2025-04-25',
+      endDate: '2025-05-25',
+      campaignType: 'paid',
+      paymentAmount: 30000,
+      productName: 'Smart Fitness Tracker',
+      productDescription: 'Advanced fitness tracker with heart rate monitoring and GPS',
+      videoType: 'product_review',
+      videoInputs: 'Demonstrate fitness tracking features and show workout modes',
+      location: 'San Francisco',
+      state: 'California',
+      createdAt: '2025-04-19T14:15:00Z',
+      updatedAt: '2025-04-19T14:15:00Z',
+      priority: 'high'
+    },
+    {
+      id: 'bp-3',
+      campaignName: 'Fashion Collection',
+      brandName: 'StyleHub',
+      status: 'pending_approval',
+      startDate: '2025-06-01',
+      endDate: '2025-06-30',
+      campaignType: 'barter',
+      productName: 'Summer Dresses',
+      productDescription: 'Lightweight summer dresses perfect for casual occasions',
+      videoType: 'transformation',
+      videoInputs: 'Show different styling options and day-to-night transitions',
+      location: 'New York',
+      state: 'New York',
+      createdAt: '2025-04-18T09:45:00Z',
+      updatedAt: '2025-04-18T09:45:00Z',
+      priority: 'medium'
+    },
+    {
+      id: 'bp-4',
+      campaignName: 'Home Decor Collection',
+      brandName: 'Modern Living',
+      status: 'draft',
+      startDate: '2025-07-01',
+      endDate: '2025-07-31',
+      campaignType: 'paid',
+      paymentAmount: 18000,
+      productName: 'Minimalist Wall Art',
+      productDescription: 'Modern minimalist wall art collection with abstract designs',
+      videoType: 'transformation',
+      videoInputs: 'Show room makeover with before and after shots',
+      location: 'Austin',
+      state: 'Texas',
+      createdAt: '2025-04-17T16:20:00Z',
+      updatedAt: '2025-04-17T16:20:00Z',
+      priority: 'low'
+    },
+    // Verified Posts
+    {
+      id: 'bp-5',
+      campaignName: 'Beauty Essentials Launch',
+      brandName: 'BeautyGlow',
+      status: 'approved',
+      startDate: '2025-03-01',
+      endDate: '2025-03-31',
+      campaignType: 'paid',
+      paymentAmount: 22000,
+      productName: 'Complete Skincare Set',
+      productDescription: 'Complete 5-step skincare routine with cleanser, toner, serum, moisturizer, and sunscreen',
+      videoType: 'product_review',
+      videoInputs: 'Demonstrate morning and evening routines with before/after results',
+      location: 'Miami',
+      state: 'Florida',
+      createdAt: '2025-02-15T11:30:00Z',
+      updatedAt: '2025-02-20T14:45:00Z',
+      verifiedBy: 'Sarah Wilson',
+      verifiedAt: '2025-02-20T14:45:00Z',
+      priority: 'high'
+    },
+    {
+      id: 'bp-6',
+      campaignName: 'Kitchen Gadget Review',
+      brandName: 'FoodieDelight',
+      status: 'approved',
+      startDate: '2025-02-01',
+      endDate: '2025-02-28',
+      campaignType: 'paid',
+      paymentAmount: 15000,
+      productName: 'Smart Air Fryer',
+      productDescription: 'Advanced air fryer with smart features and app connectivity',
+      videoType: 'product_review',
+      videoInputs: 'Cook different recipes and demonstrate smart features',
+      location: 'Chicago',
+      state: 'Illinois',
+      createdAt: '2025-01-20T08:15:00Z',
+      updatedAt: '2025-01-25T10:30:00Z',
+      verifiedBy: 'Mike Johnson',
+      verifiedAt: '2025-01-25T10:30:00Z',
+      priority: 'medium'
+    },
+    {
+      id: 'bp-7',
+      campaignName: 'Fitness Equipment Launch',
+      brandName: 'FitPro',
+      status: 'approved',
+      startDate: '2025-01-15',
+      endDate: '2025-02-15',
+      campaignType: 'barter',
+      productName: 'Smart Yoga Mat',
+      productDescription: 'AI-powered yoga mat with built-in sensors and guided workouts',
+      videoType: 'product_review',
+      videoInputs: 'Demonstrate smart features and show workout sessions',
+      location: 'Denver',
+      state: 'Colorado',
+      createdAt: '2025-01-10T13:45:00Z',
+      updatedAt: '2025-01-12T09:20:00Z',
+      verifiedBy: 'Lisa Brown',
+      verifiedAt: '2025-01-12T09:20:00Z',
+      priority: 'low'
+    },
+    // Rejected Posts
+    {
+      id: 'bp-8',
+      campaignName: 'Controversial Product Launch',
+      brandName: 'Questionable Brand',
+      status: 'rejected',
+      startDate: '2025-04-01',
+      endDate: '2025-04-30',
+      campaignType: 'paid',
+      paymentAmount: 20000,
+      productName: 'Unproven Supplement',
+      productDescription: 'Health supplement with unverified claims',
+      videoType: 'product_review',
+      videoInputs: 'Make unsubstantiated health claims',
+      location: 'Las Vegas',
+      state: 'Nevada',
+      createdAt: '2025-03-25T15:30:00Z',
+      updatedAt: '2025-03-28T11:15:00Z',
+      rejectedBy: 'John Smith',
+      rejectedAt: '2025-03-28T11:15:00Z',
+      rejectionReason: 'Product contains unverified health claims that violate platform policies. Need proper FDA approval documentation.',
+      priority: 'high'
+    },
+    {
+      id: 'bp-9',
+      campaignName: 'Low Quality Fashion',
+      brandName: 'Budget Fashion Co',
+      status: 'rejected',
+      startDate: '2025-03-15',
+      endDate: '2025-04-15',
+      campaignType: 'barter',
+      productName: 'Basic T-Shirts',
+      productDescription: 'Low-quality cotton t-shirts with poor stitching',
+      videoType: 'transformation',
+      videoInputs: 'Show styling but hide quality issues',
+      location: 'Phoenix',
+      state: 'Arizona',
+      createdAt: '2025-03-10T12:20:00Z',
+      updatedAt: '2025-03-12T16:45:00Z',
+      rejectedBy: 'Sarah Wilson',
+      rejectedAt: '2025-03-12T16:45:00Z',
+      rejectionReason: 'Product quality does not meet our standards. Images show poor stitching and material quality issues.',
+      priority: 'medium'
+    },
+    {
+      id: 'bp-10',
+      campaignName: 'Inappropriate Content Campaign',
+      brandName: 'Risky Brand',
+      status: 'rejected',
+      startDate: '2025-02-20',
+      endDate: '2025-03-20',
+      campaignType: 'paid',
+      paymentAmount: 12000,
+      productName: 'Adult Products',
+      productDescription: 'Adult-oriented products not suitable for general audience',
+      videoType: 'product_review',
+      videoInputs: 'Create inappropriate content',
+      location: 'Portland',
+      state: 'Oregon',
+      createdAt: '2025-02-15T10:00:00Z',
+      updatedAt: '2025-02-17T14:30:00Z',
+      rejectedBy: 'Mike Johnson',
+      rejectedAt: '2025-02-17T14:30:00Z',
+      rejectionReason: 'Content violates community guidelines. Product category not suitable for our platform audience.',
+      priority: 'high'
+    }
+  ];
+
+  // Combine real campaigns with sample data
+  const allCampaigns = [...campaigns, ...sampleBrandPosts];
+
+  const filteredCampaigns = allCampaigns.filter(campaign => {
     if (activeTab === 'requested') return ['draft', 'pending_approval'].includes(campaign.status);
     if (activeTab === 'verified') return ['approved', 'active'].includes(campaign.status);
     if (activeTab === 'rejected') return campaign.status === 'rejected';
@@ -59,11 +271,21 @@ const BrandPostVerification = () => {
       }
     }
     
-    return false;
+    return true; // Show all if no filters applied
   });
   
-  // Sort by priority (campaign date)
+  // Sort by priority (high priority first, then by campaign date)
   const sortedCampaigns = filteredCampaigns.sort((a, b) => {
+    // First sort by priority (high > medium > low)
+    const priorityOrder = { high: 3, medium: 2, low: 1 };
+    const aPriority = priorityOrder[a.priority as keyof typeof priorityOrder] || 0;
+    const bPriority = priorityOrder[b.priority as keyof typeof priorityOrder] || 0;
+    
+    if (aPriority !== bPriority) {
+      return bPriority - aPriority; // High priority first
+    }
+    
+    // If same priority, sort by campaign start date (earliest first)
     return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
   });
   
@@ -263,7 +485,7 @@ const BrandPostVerification = () => {
           }`}
         >
           <Clock size={16} />
-          <span>Requested ({campaigns.filter(c => ['draft', 'pending_approval'].includes(c.status)).length})</span>
+          <span>Requested ({allCampaigns.filter(c => ['draft', 'pending_approval'].includes(c.status)).length})</span>
         </button>
         <button
           onClick={() => setActiveTab('verified')}
@@ -274,7 +496,7 @@ const BrandPostVerification = () => {
           }`}
         >
           <CheckCircle2 size={16} />
-          <span>Verified ({campaigns.filter(c => ['approved', 'active'].includes(c.status)).length})</span>
+          <span>Verified ({allCampaigns.filter(c => ['approved', 'active'].includes(c.status)).length})</span>
         </button>
         <button
           onClick={() => setActiveTab('rejected')}
@@ -285,7 +507,7 @@ const BrandPostVerification = () => {
           }`}
         >
           <XCircle size={16} />
-          <span>Rejected ({campaigns.filter(c => c.status === 'rejected').length})</span>
+          <span>Rejected ({allCampaigns.filter(c => c.status === 'rejected').length})</span>
         </button>
       </div>
       
@@ -320,14 +542,23 @@ const BrandPostVerification = () => {
                       </span>
                       
                       {activeTab === 'requested' && (
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          getDaysUntilStart(campaign.startDate) <= 3 ? 'bg-red-100 text-red-800' :
-                          getDaysUntilStart(campaign.startDate) <= 7 ? 'bg-yellow-100 text-yellow-800' :
-                          'bg-green-100 text-green-800'
-                        }`}>
-                          {getDaysUntilStart(campaign.startDate) <= 0 ? 'Overdue' : 
-                           `${getDaysUntilStart(campaign.startDate)} days to start`}
-                        </span>
+                        <>
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            campaign.priority === 'high' ? 'bg-red-100 text-red-800' :
+                            campaign.priority === 'medium' ? 'bg-yellow-100 text-yellow-800' :
+                            'bg-green-100 text-green-800'
+                          }`}>
+                            {campaign.priority?.toUpperCase() || 'MEDIUM'} PRIORITY
+                          </span>
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            getDaysUntilStart(campaign.startDate) <= 3 ? 'bg-red-100 text-red-800' :
+                            getDaysUntilStart(campaign.startDate) <= 7 ? 'bg-yellow-100 text-yellow-800' :
+                            'bg-green-100 text-green-800'
+                          }`}>
+                            {getDaysUntilStart(campaign.startDate) <= 0 ? 'Overdue' : 
+                             `${getDaysUntilStart(campaign.startDate)} days to start`}
+                          </span>
+                        </>
                       )}
                     </div>
                     
@@ -428,8 +659,8 @@ const BrandPostVerification = () => {
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="h-6 w-6 text-green-500" />
                     <div className="text-xs text-muted-foreground">
-                      <p>Verified by: {currentAdmin?.name}</p>
-                      <p>{formatDate(campaign.updatedAt)}</p>
+                      <p>Verified by: {campaign.verifiedBy || currentAdmin?.name}</p>
+                      <p>{formatDate(campaign.verifiedAt || campaign.updatedAt)}</p>
                     </div>
                   </div>
                 )}

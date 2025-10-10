@@ -39,13 +39,23 @@ const CreatorLists = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState({
     visibility: 'all',
-    category: 'all'
+    category: 'all',
+    followerRange: 'all',
+    engagementRange: 'all'
   });
   const [newList, setNewList] = useState({
     name: '',
     description: '',
     isPublic: false,
     creatorIds: [] as string[]
+  });
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [shareSettings, setShareSettings] = useState({
+    allowComments: false,
+    allowDownload: false,
+    passwordProtected: false,
+    password: '',
+    expiryDate: ''
   });
   
   const categories = ['all', 'Beauty', 'Fashion', 'Technology', 'Lifestyle', 'Travel', 'Food', 'Fitness', 'Gaming'];
@@ -84,7 +94,36 @@ const CreatorLists = () => {
     const matchesCategory = filters.category === 'all' || 
                            list.categories.includes(filters.category);
     
-    return matchesSearch && matchesVisibility && matchesCategory;
+    // Filter by follower range
+    const matchesFollowerRange = filters.followerRange === 'all' || 
+      list.creatorIds.some(creatorId => {
+        const creator = creators.find(c => c.id === creatorId);
+        if (!creator) return false;
+        
+        switch (filters.followerRange) {
+          case 'micro': return creator.followers < 10000;
+          case 'small': return creator.followers >= 10000 && creator.followers < 50000;
+          case 'medium': return creator.followers >= 50000 && creator.followers < 200000;
+          case 'large': return creator.followers >= 200000;
+          default: return true;
+        }
+      });
+    
+    // Filter by engagement range
+    const matchesEngagementRange = filters.engagementRange === 'all' || 
+      list.creatorIds.some(creatorId => {
+        const creator = creators.find(c => c.id === creatorId);
+        if (!creator) return false;
+        
+        switch (filters.engagementRange) {
+          case 'low': return creator.engagement < 2;
+          case 'medium': return creator.engagement >= 2 && creator.engagement < 5;
+          case 'high': return creator.engagement >= 5;
+          default: return true;
+        }
+      });
+    
+    return matchesSearch && matchesVisibility && matchesCategory && matchesFollowerRange && matchesEngagementRange;
   });
   
   const handleCreateList = async () => {
@@ -242,6 +281,29 @@ const CreatorLists = () => {
                 <option key={category} value={category}>{category}</option>
               ))}
             </select>
+            
+            <select
+              value={filters.followerRange}
+              onChange={(e) => setFilters(prev => ({ ...prev, followerRange: e.target.value }))}
+              className="input max-w-[150px]"
+            >
+              <option value="all">All Followers</option>
+              <option value="micro">Micro (&lt; 10K)</option>
+              <option value="small">Small (10K-50K)</option>
+              <option value="medium">Medium (50K-200K)</option>
+              <option value="large">Large (&gt; 200K)</option>
+            </select>
+            
+            <select
+              value={filters.engagementRange}
+              onChange={(e) => setFilters(prev => ({ ...prev, engagementRange: e.target.value }))}
+              className="input max-w-[150px]"
+            >
+              <option value="all">All Engagement</option>
+              <option value="low">Low (&lt; 2%)</option>
+              <option value="medium">Medium (2-5%)</option>
+              <option value="high">High (&gt; 5%)</option>
+            </select>
           </div>
         </div>
       </div>
@@ -346,7 +408,10 @@ const CreatorLists = () => {
                       <Eye size={14} />
                     </button>
                     <button
-                      onClick={() => handleShareList(list)}
+                      onClick={() => {
+                        setSelectedList(list);
+                        setShowShareModal(true);
+                      }}
                       className="p-1.5 text-gray-500 hover:text-primary hover:bg-primary/5 rounded-full transition-colors"
                       title="Share List"
                     >
@@ -817,6 +882,138 @@ const CreatorLists = () => {
                   </button>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+      
+      {/* Advanced Share Modal */}
+      {showShareModal && selectedList && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg max-w-md w-full p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold">Share Creator List</h3>
+              <button
+                onClick={() => {
+                  setShowShareModal(false);
+                  setSelectedList(null);
+                }}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">List Name</label>
+                <input
+                  type="text"
+                  value={selectedList.name}
+                  readOnly
+                  className="input bg-gray-50"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium mb-1">Share Link</label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={selectedList.shareLink}
+                    readOnly
+                    className="input flex-1 bg-gray-50"
+                  />
+                  <button
+                    onClick={() => handleShareList(selectedList)}
+                    className="btn btn-outline"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+              
+              <div className="border-t pt-4">
+                <h4 className="text-sm font-medium mb-3">Sharing Options</h4>
+                
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <label className="text-sm">Allow Comments</label>
+                    <input
+                      type="checkbox"
+                      checked={shareSettings.allowComments}
+                      onChange={(e) => setShareSettings(prev => ({ ...prev, allowComments: e.target.checked }))}
+                      className="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded"
+                    />
+                  </div>
+                  
+                  <div className="flex items-center justify-between">
+                    <label className="text-sm">Allow Download</label>
+                    <input
+                      type="checkbox"
+                      checked={shareSettings.allowDownload}
+                      onChange={(e) => setShareSettings(prev => ({ ...prev, allowDownload: e.target.checked }))}
+                      className="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded"
+                    />
+                  </div>
+                  
+                  <div className="flex items-center justify-between">
+                    <label className="text-sm">Password Protected</label>
+                    <input
+                      type="checkbox"
+                      checked={shareSettings.passwordProtected}
+                      onChange={(e) => setShareSettings(prev => ({ ...prev, passwordProtected: e.target.checked }))}
+                      className="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded"
+                    />
+                  </div>
+                  
+                  {shareSettings.passwordProtected && (
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Password</label>
+                      <input
+                        type="password"
+                        value={shareSettings.password}
+                        onChange={(e) => setShareSettings(prev => ({ ...prev, password: e.target.value }))}
+                        placeholder="Enter password"
+                        className="input"
+                      />
+                    </div>
+                  )}
+                  
+                  <div>
+                    <label className="block text-sm font-medium mb-1">Expiry Date (Optional)</label>
+                    <input
+                      type="date"
+                      value={shareSettings.expiryDate}
+                      onChange={(e) => setShareSettings(prev => ({ ...prev, expiryDate: e.target.value }))}
+                      className="input"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="flex gap-2 mt-6">
+              <button
+                onClick={() => {
+                  setShowShareModal(false);
+                  setSelectedList(null);
+                }}
+                className="btn btn-outline flex-1"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  // In a real app, this would update the share settings
+                  toast.success('Share settings updated successfully!');
+                  setShowShareModal(false);
+                  setSelectedList(null);
+                }}
+                className="btn btn-primary flex-1"
+              >
+                Update Settings
+              </button>
             </div>
           </div>
         </div>
